@@ -47,6 +47,7 @@ import {
   providerQueryRoute,
   providerStatusLabel,
   sortResultsNewestFirst,
+  latestPerProvider,
   summarizeStoredResults,
   verdictLabel,
   verdictNote,
@@ -82,12 +83,16 @@ function providerListLabel(names: string[] | undefined): string {
 
 function ProviderCard({
   provider,
+  latest,
+  activityStatus,
   isAdmin,
   checkingProvider,
   anyPending,
   onCheck,
 }: {
   provider: ProviderStatus;
+  latest?: IntelligenceResultsResponse['items'][number];
+  activityStatus: string;
   isAdmin: boolean;
   checkingProvider: string | null;
   anyPending: boolean;
@@ -109,6 +114,7 @@ function ProviderCard({
         <div className="min-w-0">
           <h3 className="text-sm font-semibold text-fg">{providerLabel(provider.provider)}</h3>
           <p className="mt-0.5 break-all font-mono text-2xs text-fg-muted">{provider.provider}</p>
+          <p className="text-xs text-fg-secondary">{provider.provider === 'dns' ? 'DNS resolution' : provider.provider === 'rdap' ? 'Registration data' : 'Reputation lookup'}</p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge tone={provider.configured ? 'emerald' : 'slate'}>
@@ -147,11 +153,6 @@ function ProviderCard({
                   <time dateTime={lastCheck} title={formatRelative(lastCheck)}>
                     {formatDate(lastCheck)}
                   </time>
-                  {provider.last_health_status ? (
-                    <span className="block text-2xs text-fg-muted">
-                      Outcome: {providerHealthLabel(provider.last_health_status)}
-                    </span>
-                  ) : null}
                 </>
               ) : (
                 'Never checked or looked up'
@@ -175,6 +176,9 @@ function ProviderCard({
           </div>
         </div>
 
+        <p className="text-xs text-fg-secondary">Latest stored lookup: {latest
+          ? `${formatDate(latest.lookup_timestamp)} · ${providerStatusLabel(latest.status)} · ${verdictLabel(latest.verdict)}`
+          : activityStatus}</p>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
           <span className="text-2xs text-fg-muted">
             {provider.configured
@@ -226,6 +230,12 @@ export function ThreatIntelligencePage() {
       ),
   });
 
+  const recent = useQuery({
+    queryKey: ['intelligence-results', '', ''],
+    queryFn: ({signal}) => api.get<IntelligenceResultsResponse>('/intelligence/results?limit=100', signal),
+    enabled: Boolean(providerFilter || verdictFilter),
+  });
+  const latest = latestPerProvider(recent.data?.items ?? []);
   const typesQuery = useQuery({
     queryKey: ['indicator-types'],
     queryFn: ({ signal }) => api.get<IndicatorTypesResponse>('/indicators/types', signal),
@@ -294,13 +304,14 @@ export function ThreatIntelligencePage() {
       <PageHeader
         eyebrow="Threat intelligence"
         title="Providers, coverage and lookup activity"
-        description="PhishLab enriches indicators through external providers only on an explicit, consented lookup. Static analysis never depends on them. This view reports configuration and the last recorded outcomes; it is not an uptime or safety monitor."
+        description="Review provider configuration, lookup coverage and recent results. Configuration alone cannot confirm availability."
         actions={
           <Button
             variant="outline"
             onClick={() => {
               void providersQuery.refetch();
               void resultsQuery.refetch();
+              if (filtersActive) void recent.refetch();
               void typesQuery.refetch();
             }}
             loading={refreshing && !providersQuery.isLoading}
@@ -368,7 +379,7 @@ export function ThreatIntelligencePage() {
                     {resultsQuery.isLoading ? '…' : resultsQuery.data ? resultsSummary.rows : '—'}
                   </dd>
                   <p className="mt-0.5 text-2xs leading-relaxed text-fg-muted">
-                    Rows returned by /intelligence/results (limit 100, newest first)
+                    Latest {filtersActive ? 'matching ' : ''}results (up to 100)
                     {resultsQuery.data
                       ? `: ${resultsSummary.succeeded} succeeded, ${resultsSummary.failed} failed${resultsSummary.other ? `, ${resultsSummary.other} other` : ''}`
                       : ''}
@@ -401,17 +412,20 @@ export function ThreatIntelligencePage() {
                     <Database className="h-4 w-4 text-fg-muted" aria-hidden="true" /> Providers
                   </h2>
                   <p className="mt-0.5 text-xs leading-relaxed text-fg-muted">
-                    One card per provider reported by the API, with configuration, data route and the last recorded outcome.
+                    Latest stored lookups come from the 100 most recent results across all providers.
                   </p>
                 </div>
               </div>
 
+              {providers.length > 0 && !configuration.configured.length && <Notice tone="amber">No providers configured. Local analysis remains available.</Notice>}
               {providers.length ? (
                 <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {providers.map((provider) => (
                     <ProviderCard
                       key={provider.provider}
                       provider={provider}
+                      latest={latest.find(row => row.provider === provider.provider)}
+                      activityStatus={recent.isError ? 'Unavailable' : recent.isPending ? 'Loading…' : 'No row in recent activity'}
                       isAdmin={isAdmin}
                       checkingProvider={checkingProvider}
                       anyPending={healthMutation.isPending}
@@ -511,7 +525,7 @@ export function ThreatIntelligencePage() {
                     const badge = COVERAGE_BADGES[row.state];
                     return (
                       <tr key={row.indicator_type}>
-                        <th scope="row" className="text-left font-medium normal-case tracking-normal text-fg">
+                        <th scope="row" className="px-3 py-2 text-left font-medium normal-case tracking-normal text-fg">
                           {indicatorTypeLabel(row.indicator_type)}
                         </th>
                         <td>

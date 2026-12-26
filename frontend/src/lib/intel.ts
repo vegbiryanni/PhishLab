@@ -620,7 +620,7 @@ function abuseIpdbFacts(data: Record<string, unknown>): ProviderFact[] {
 function urlhausFacts(data: Record<string, unknown>): ProviderFact[] {
   const facts: ProviderFact[] = [];
   if ('url_count' in data) {
-    pushFact(facts, 'Listed', data.found === true ? 'Yes' : 'No');
+    if (typeof data.found === 'boolean') pushFact(facts, 'Listed', data.found ? 'Yes' : 'No');
     const count = asNumber(data.url_count);
     if (count !== null) pushFact(facts, 'Malware URLs listed', String(count));
     const blacklists = asRecord(data.blacklists);

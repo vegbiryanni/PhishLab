@@ -52,6 +52,9 @@ import {
   enrichmentLabel,
   hasActiveIocFilters,
   indicatorTypeLabel,
+  interpretLookupOutcome,
+  providerStatusLabel,
+  verdictLabel,
   iocSortLabel,
   iocSortValue,
   lookupTypeCoverage,
@@ -171,7 +174,8 @@ export function IocExplorerPage() {
   const [lookupOpen, setLookupOpen] = useState(false);
   const [lookupType, setLookupType] = useState('domain');
   const [lookupValue, setLookupValue] = useState('');
-  const [consent, setConsent] = useState(false);
+  const [approved, setApproved] = useState('');
+  const [feedback, setFeedback] = useState('');
   const [force, setForce] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
   const lookupInFlight = useRef(false);
@@ -192,7 +196,7 @@ export function IocExplorerPage() {
   });
 
   const lookupMutation = useMutation({
-    mutationFn: (input: { indicator_type: string; value: string; consent: boolean; force: boolean }) =>
+    mutationFn: (input: { indicator_type: string; value: string; consent: boolean; force: boolean; providers: string[] }) =>
       api.post<EnrichmentResult>('/indicators/lookup', input),
     onSuccess: (data) => {
       void queryClient.invalidateQueries({ queryKey: ['indicators'] });
@@ -201,11 +205,17 @@ export function IocExplorerPage() {
       void queryClient.invalidateQueries({ queryKey: ['intelligence-providers'] });
       setLookupOpen(false);
       setLookupValue('');
-      setConsent(false);
+      setApproved('');
       setForce(false);
       setLookupError(null);
-      if (data.indicator?.id) navigate(`/iocs/${data.indicator.id}`);
-      else void query.refetch();
+      const outcome = interpretLookupOutcome(data.results);
+      const message = [outcome.title, ...data.results.map(item =>
+        `${providerLabel(item.provider)}: ${providerStatusLabel(item.status)}${item.cached ? ' (cached)' : ''}${item.status === 'success' ? ` · ${verdictLabel(item.verdict)}` : ''}`
+      )].join(' · ');
+      if (data.indicator?.id) {
+        void queryClient.invalidateQueries({queryKey: ['indicator', data.indicator.id]});
+        navigate(`/iocs/${data.indicator.id}`, {state: {lookup: message}});
+      } else setFeedback(message);
     },
     onError: (error) => setLookupError(errorMessage(error)),
     onSettled: () => {
@@ -230,9 +240,10 @@ export function IocExplorerPage() {
     setSearchParams(next);
   }
 
-  function submitSearch(event: FormEvent) {
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    patchParams({ q: searchInput.trim() || null });
+    const investigation = new FormData(event.currentTarget).get('investigation');
+    patchParams({ q: searchInput.trim() || null, investigation_id: String(investigation || '').trim() });
   }
 
   function clearFilters() {
@@ -253,7 +264,8 @@ export function IocExplorerPage() {
 
   function openLookup() {
     setLookupError(null);
-    setConsent(false);
+    setApproved('');
+    setFeedback('');
     setForce(false);
     setLookupValue('');
     setLookupType('domain');
@@ -266,7 +278,7 @@ export function IocExplorerPage() {
     setLookupOpen(open);
     if (!open) {
       setLookupError(null);
-      setConsent(false);
+      setApproved('');
     }
   }
 
@@ -287,7 +299,8 @@ export function IocExplorerPage() {
     }
     lookupInFlight.current = true;
     setLookupError(null);
-    lookupMutation.mutate({ indicator_type: lookupType, value, consent, force });
+    setApproved('');
+    lookupMutation.mutate({ indicator_type: lookupType, value, consent, force, providers: targets });
   }
 
   const items = query.data?.items ?? [];
@@ -304,13 +317,17 @@ export function IocExplorerPage() {
     : '';
   const lookupEligible = LOOKUP_ELIGIBLE_TYPES.has(lookupType);
   const lookupRow = lookupTypeCoverage(typesQuery.data?.types).find((row) => row.indicator_type === lookupType);
+  const targets = lookupRow?.configured_providers.filter(name => lookupRow.supporting_providers.includes(name)) ?? [];
+  const ready = lookupEligible && lookupRow?.can_enrich && targets.length > 0 && !typesQuery.isError;
+  const scope = JSON.stringify([lookupType, lookupValue, targets]);
+  const consent = Boolean(ready && approved === scope);
 
   return (
     <div>
       <PageHeader
         eyebrow="IOC Explorer"
         title="Indicator repository"
-        description="Searchable inventory of deduplicated URLs, domains, IP addresses, file hashes, email addresses and filenames extracted from analyzed emails. Local static risk and external enrichment are shown as separate signals."
+        description="Search indicators from analyzed emails and manual lookups. Open a value to review its sources and provider history."
         actions={
           <>
             <Button
@@ -330,10 +347,10 @@ export function IocExplorerPage() {
       />
 
       <div className="space-y-4">
+        {feedback && <Notice className="break-words"><span role="status">{feedback}</span></Notice>}
         <Notice tone="slate">
-          <strong>Local vs external:</strong> Risk levels come from PhishLab&apos;s local static heuristics. Enrichment
-          shows whether optional third-party provider results are stored; it is never required for static analysis. A clean
-          or unknown provider verdict means no adverse listing was reported and is not proof that an indicator is safe.
+          <strong>Indicator risk</strong> can increase after a provider lookup. Enrichment shows the external lookup state.
+          Review the investigation links and provider evidence separately.
           {!canLookup ? ' Analyst or administrator access is required to run manual lookups.' : ''}
         </Notice>
 
@@ -356,7 +373,7 @@ export function IocExplorerPage() {
         <Card>
           <div className="space-y-3 p-4">
             <form onSubmit={submitSearch} role="search" aria-label="Search indicators" className="flex flex-wrap items-end gap-2">
-              <div className="min-w-[16rem] flex-1">
+              <div className="min-w-0 basis-full sm:flex-1">
                 <Label htmlFor="ioc-search">Search display value</Label>
                 <div className="relative">
                   <Search
@@ -376,9 +393,13 @@ export function IocExplorerPage() {
                   />
                 </div>
               </div>
-              <Button type="submit" variant="secondary">
-                Search
-              </Button>
+              <div className="w-full sm:w-56">
+                <Label htmlFor="investigation-filter">Investigation ID</Label>
+                <Input id="investigation-filter" name="investigation" key={state.investigation_id}
+                  defaultValue={state.investigation_id} placeholder="Investigation UUID"
+                  pattern="[a-fA-F0-9]{32}|[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}" />
+              </div>
+              <Button type="submit" variant="secondary">Search</Button>
               {hasFilters ? (
                 <Button variant="ghost" onClick={clearFilters}>
                   <X className="h-4 w-4" aria-hidden="true" /> Clear filters
@@ -479,9 +500,7 @@ export function IocExplorerPage() {
             </div>
 
             <p className="text-2xs leading-relaxed text-fg-muted">
-              All filtering, sorting and pagination are applied by the API and kept in the URL so views can be shared or
-              reloaded. Counts in parentheses are global facet counts reported by the API, not counts for the current
-              filters.
+              Counts include the full inventory. Filters and searches appear in the page URL. Use redacted values only.
             </p>
 
             {state.investigation_id ? (
@@ -517,13 +536,14 @@ export function IocExplorerPage() {
               >
                 <Fingerprint className="h-6 w-6 text-fg-muted" aria-hidden="true" />
                 <p className="mt-2 text-sm font-semibold text-fg">
-                  {hasFilters ? 'No indicators match these filters' : 'No indicators stored yet'}
+                  {query.data.total ? 'This page is empty' : hasFilters ? 'No indicators match these filters' : 'No indicators stored yet'}
                 </p>
                 <p className="mt-1 max-w-lg text-xs leading-relaxed text-fg-muted">
                   {hasFilters
                     ? 'Adjust the search or filters above, or clear them to see the full indicator repository.'
                     : 'Indicators appear after an email has been analyzed or when an analyst runs a manual lookup.'}
                 </p>
+                {query.data.total > 0 && <Button onClick={() => patchParams({})}>First page</Button>}
                 {hasFilters ? (
                   <Button className="mt-3" variant="outline" size="sm" onClick={clearFilters}>
                     Clear all filters
@@ -574,7 +594,7 @@ export function IocExplorerPage() {
                     const linkedCount = indicator.investigation_ids?.length ?? 0;
                     return (
                       <tr key={indicator.id}>
-                        <td className="max-w-[24rem] align-top">
+                        <td className="min-w-[14rem] max-w-[24rem] break-all align-top">
                           <IndicatorValueCell indicator={indicator} />
                         </td>
                         <td className="whitespace-nowrap align-top text-xs text-fg-secondary">
@@ -673,6 +693,7 @@ export function IocExplorerPage() {
                 value={lookupType}
                 onChange={(event) => {
                   setLookupType(event.target.value);
+                  setApproved('');
                   setLookupError(null);
                 }}
                 disabled={lookupMutation.isPending}
@@ -691,6 +712,7 @@ export function IocExplorerPage() {
                 value={lookupValue}
                 onChange={(event) => {
                   setLookupValue(event.target.value);
+                  setApproved('');
                   setLookupError(null);
                 }}
                 placeholder={VALUE_PLACEHOLDERS[lookupType] ?? `Enter a ${indicatorTypeLabel(lookupType)} value`}
@@ -706,8 +728,8 @@ export function IocExplorerPage() {
             <p className="text-xs text-fg-muted">Checking which configured providers support this indicator type…</p>
           ) : typesQuery.isError ? (
             <Notice tone="slate">
-              Provider coverage for this type could not be loaded. The server still enforces which providers support the
-              selected indicator type.
+              Lookup disabled until provider coverage is available.{' '}
+              <Button size="sm" variant="outline" onClick={() => void typesQuery.refetch()}>Retry</Button>
             </Notice>
           ) : lookupRow ? (
             <Notice tone={lookupRow.configured_providers.length ? 'sky' : 'amber'} className="flex items-start gap-2">
@@ -762,11 +784,11 @@ export function IocExplorerPage() {
             <Checkbox
               checked={consent}
               onChange={(event) => {
-                setConsent(event.target.checked);
+                setApproved(event.target.checked ? scope : '');
                 setLookupError(null);
               }}
               className="mt-0.5"
-              disabled={lookupMutation.isPending || !lookupEligible}
+              disabled={lookupMutation.isPending || !ready || !lookupValue.trim()}
             />
             <span>
               I consent to sending this indicator value to the configured external threat-intelligence providers for this

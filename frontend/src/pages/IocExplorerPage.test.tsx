@@ -57,7 +57,7 @@ function renderExplorer(options: { role?: Me['role']; path?: string; getImpl?: G
                 </>
               }
             />
-            <Route path="/iocs/:indicatorId" element={<div>Indicator detail route</div>} />
+            <Route path="/iocs/:indicatorId" element={<><div>Indicator detail route</div><LocationProbe /></>} />
           </Routes>
         </MemoryRouter>
       </AuthContext.Provider>
@@ -70,7 +70,7 @@ function location(): string {
   return screen.getByTestId('location').textContent ?? '';
 }
 
-function listCalls(get: ReturnType<typeof vi.spyOn>): string[] {
+function listCalls(get: ReturnType<typeof renderExplorer>['get']): string[] {
   return get.mock.calls
     .map(([path]) => String(path))
     .filter((path) => path.startsWith('/indicators?') || path === '/indicators');
@@ -78,14 +78,14 @@ function listCalls(get: ReturnType<typeof vi.spyOn>): string[] {
 
 describe('IocExplorerPage inventory', () => {
   it('renders typed indicators with server-side defaults, facet counts and safe value previews', async () => {
-    const writeText = stubClipboard();
     const user = userEvent.setup();
+    const writeText = stubClipboard();
     const { get } = renderExplorer();
 
     const rows = await screen.findAllByRole('row');
     expect(rows).toHaveLength(4);
     expect(get).toHaveBeenCalledWith('/indicators?page=1&page_size=25&sort=last_seen&order=desc', expect.anything());
-    expect(screen.getByText('Showing 1–3 of 3 indicators')).toBeInTheDocument();
+    expect(screen.getByText(/Showing 1–3 of 3 indicators/)).toBeInTheDocument();
     expect(screen.getByText('Sorted by Last seen — newest first')).toBeInTheDocument();
     expect(screen.getByText(/URL query secrets are redacted in display values/)).toBeInTheDocument();
 
@@ -262,7 +262,7 @@ describe('IocExplorerPage inventory', () => {
     const { get } = renderExplorer({ getImpl });
     const user = userEvent.setup();
 
-    expect(await screen.findByText('Showing 1–3 of 60 indicators')).toBeInTheDocument();
+    expect(await screen.findByText(/Showing 1–3 of 60 indicators/)).toBeInTheDocument();
     expect(screen.getByText('Page 1 of 3 · 60 total · 25 per page')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Prev/ })).toBeDisabled();
 
@@ -271,11 +271,11 @@ describe('IocExplorerPage inventory', () => {
     await waitFor(() =>
       expect(get).toHaveBeenCalledWith('/indicators?page=2&page_size=25&sort=last_seen&order=desc', expect.anything()),
     );
-    expect(await screen.findByText('Showing 26–28 of 60 indicators')).toBeInTheDocument();
+    expect(await screen.findByText(/Showing 26–28 of 60 indicators/)).toBeInTheDocument();
     expect(screen.getByText('Page 2 of 3 · 60 total · 25 per page')).toBeInTheDocument();
 
     await user.selectOptions(screen.getByLabelText('Rows per page'), '10');
-    expect(location()).toBe('/iocs');
+    expect(location()).toBe('/iocs?page_size=10');
     await waitFor(() =>
       expect(get).toHaveBeenCalledWith('/indicators?page=1&page_size=10&sort=last_seen&order=desc', expect.anything()),
     );
@@ -330,7 +330,7 @@ describe('IocExplorerPage inventory', () => {
 
     fail = false;
     await user.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(await screen.findByText('Showing 1–3 of 3 indicators')).toBeInTheDocument();
+    expect(await screen.findByText(/Showing 1–3 of 3 indicators/)).toBeInTheDocument();
   });
 
   it('is read-only for viewers: inventory stays visible, lookups and manual actions are hidden', async () => {
@@ -378,12 +378,13 @@ describe('IocExplorerPage manual lookup', () => {
     // Two synchronous clicks before React re-renders must still send exactly one request.
     fireEvent.click(runButton);
     fireEvent.click(runButton);
-    expect(post).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post).toHaveBeenCalledWith('/indicators/lookup', {
       indicator_type: 'domain',
       value: 'evil.example',
       consent: true,
       force: true,
+      providers: ['urlhaus', 'dns', 'rdap'],
     });
     await waitFor(() => expect(runButton).toBeDisabled());
     expect(runButton).toHaveAttribute('aria-busy', 'true');
@@ -399,6 +400,7 @@ describe('IocExplorerPage manual lookup', () => {
   });
 
   it('shows provider coverage for the selected type and disables non-eligible types', async () => {
+    renderExplorer();
     const post = vi.spyOn(api, 'post');
     const { user, dialog } = await openLookupAndFill('someone@example.org');
 
@@ -415,6 +417,7 @@ describe('IocExplorerPage manual lookup', () => {
   });
 
   it('reports lookup failures inside the dialog and allows closing without losing the page', async () => {
+    renderExplorer();
     vi.spyOn(api, 'post').mockRejectedValue(
       new ApiError(422, 'validation_error', 'Indicator lookup failed: value rejected.'),
     );
@@ -425,7 +428,9 @@ describe('IocExplorerPage manual lookup', () => {
     expect(await within(dialog).findByText('Lookup failed')).toBeInTheDocument();
     expect(within(dialog).getByText('Indicator lookup failed: value rejected.')).toBeInTheDocument();
     expect(location()).toBe('/iocs');
-    await waitFor(() => expect(within(dialog).getByRole('button', { name: /Run lookup/ })).toBeEnabled());
+    expect(within(dialog).getByRole('button', { name: /Run lookup/ })).toBeDisabled();
+    await user.click(within(dialog).getByLabelText(/I consent/));
+    expect(within(dialog).getByRole('button', { name: /Run lookup/ })).toBeEnabled();
 
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -453,9 +458,15 @@ describe('IocExplorerPage manual lookup', () => {
   });
 
   it('shows configured-provider targeting in the dialog only when providers are reported', async () => {
+    renderExplorer();
     const post = vi.spyOn(api, 'post');
     const { user, dialog } = await openLookupAndFill('evil.example');
+    const consent = within(dialog).getByLabelText(/I consent/);
+    await user.click(consent);
+    await user.type(within(dialog).getByLabelText('Indicator value'), 'x');
+    expect(consent).not.toBeChecked();
     await user.selectOptions(within(dialog).getByLabelText('Indicator type'), 'sha1');
+    expect(consent).toBeDisabled();
     expect(
       within(dialog).getByText(/No configured provider currently supports SHA-1 hash lookups/),
     ).toBeInTheDocument();

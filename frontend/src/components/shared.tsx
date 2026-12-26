@@ -66,7 +66,7 @@ const STATUS_BADGE_TOKENS: Record<string, string> = {
   success: 'border-success/35 bg-success/10 text-success',
   malicious: 'border-critical/35 bg-critical/10 text-critical',
   suspicious: 'border-medium/35 bg-medium/10 text-medium',
-  clean: 'border-success/35 bg-success/10 text-success',
+  clean: 'border-line bg-panel-raised text-fg-secondary',
   unknown: 'border-line bg-panel-raised text-fg-secondary',
   healthy: 'border-success/35 bg-success/10 text-success',
   not_configured: 'border-line bg-panel-raised text-fg-secondary',
@@ -432,11 +432,12 @@ export function EnrichIndicatorDialog({
   indicator: Pick<Indicator, 'id' | 'indicator_type' | 'indicator_value' | 'normalized_value'> | null;
   investigationId?: string;
 }) {
-  const [consent, setConsent] = useState(false);
+  const [approved, setApproved] = useState('');
   const [force, setForce] = useState(false);
   const [excluded, setExcluded] = useState<string[]>([]);
   const [result, setResult] = useState<EnrichmentResult | null>(null);
   const inFlight = useRef(false);
+  const responsePanel = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
   const indicatorId = indicator?.id;
 
@@ -449,7 +450,7 @@ export function EnrichIndicatorDialog({
 
   useEffect(() => {
     if (open) {
-      setConsent(false);
+      setApproved('');
       setForce(false);
       setExcluded([]);
       setResult(null);
@@ -480,6 +481,8 @@ export function EnrichIndicatorDialog({
           queryClient.invalidateQueries({ queryKey: ['investigation-overview', investigationId] }),
           queryClient.invalidateQueries({ queryKey: ['investigation-tab', investigationId] }),
           queryClient.invalidateQueries({ queryKey: ['investigation-analysis-status', investigationId] }),
+          queryClient.invalidateQueries({ queryKey: ['investigations'] }),
+          queryClient.invalidateQueries({ queryKey: ['investigation-timeline', investigationId] }),
         );
       }
       await Promise.all(invalidations);
@@ -489,6 +492,9 @@ export function EnrichIndicatorDialog({
     },
   });
 
+  useEffect(() => {
+    if (open && (result || mutation.isError)) responsePanel.current?.scrollIntoView({block: 'start'});
+  }, [open, result, mutation.isError]);
   if (!indicator) return null;
 
   const types = Array.isArray(typesQuery.data?.types) ? typesQuery.data.types : undefined;
@@ -502,10 +508,9 @@ export function EnrichIndicatorDialog({
     supporting.some((supportingName) => lookupKey(supportingName) === lookupKey(name)),
   );
   const targeted = eligible.filter((name) => !excluded.includes(lookupKey(name)));
-  // An empty selection, or selecting every eligible provider, omits `providers`
-  // so the server uses its default set.
-  const properSubset = targeted.length > 0 && targeted.length < eligible.length;
-  const noProvider = typesKnown && targeted.length === 0;
+  const noProvider = !typesKnown || typesQuery.isError || !coverageRow?.can_enrich || !eligible.length;
+  const scope = JSON.stringify([indicatorId, indicator.normalized_value, targeted]);
+  const consent = approved === scope && !noProvider && targeted.length > 0;
   const displayValue = plainText(indicator.indicator_value, 2048);
   const sentValue = plainText(indicator.normalized_value || indicator.indicator_value, 2048);
   const normalizedDiffers = Boolean(sentValue && sentValue !== displayValue);
@@ -515,6 +520,7 @@ export function EnrichIndicatorDialog({
 
   function toggleProvider(name: string) {
     if (pending) return;
+    setApproved('');
     const key = lookupKey(name);
     setExcluded((current) =>
       current.includes(key) ? current.filter((item) => item !== key) : [...current, key],
@@ -523,6 +529,10 @@ export function EnrichIndicatorDialog({
 
   function handleOpenChange(next: boolean) {
     if (!next && pending) return;
+    if (!next) {
+      mutation.reset();
+      setResult(null);
+    }
     onOpenChange(next);
   }
 
@@ -530,10 +540,12 @@ export function EnrichIndicatorDialog({
     if (inFlight.current || pending) return;
     if (!consent || noProvider) return;
     inFlight.current = true;
+    setApproved('');
+    setResult(null);
     mutation.mutate({
       consent: true,
       force,
-      ...(properSubset ? { providers: targeted } : {}),
+      providers: targeted,
     });
   }
 
@@ -565,7 +577,7 @@ export function EnrichIndicatorDialog({
           {normalizedDiffers ? (
             <>
               <p className="mt-2 text-2xs font-semibold uppercase tracking-label text-fg-muted">
-                Normalized value sent to providers
+                Normalized display value
               </p>
               <p className="mt-1 break-all font-mono text-xs text-fg-secondary">{sentValue}</p>
             </>
@@ -575,7 +587,7 @@ export function EnrichIndicatorDialog({
         <Notice tone="amber" className="flex items-start gap-2">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
-            <strong>Third-party transmission:</strong> the normalized value shown above leaves PhishLab and is shared
+            <strong>Third-party transmission:</strong> the server shares the full normalized indicator
             with the selected configured providers. URL values are transmitted in full, including the original query
             values; redaction of stored display values does not remove data from the request. Provider verdicts reflect
             third-party data at lookup time: a “clean” or “unknown” verdict means no adverse listing was reported and is{' '}
@@ -587,11 +599,10 @@ export function EnrichIndicatorDialog({
           <p className="text-xs text-fg-muted" role="status">
             Checking which configured providers support this indicator type…
           </p>
-        ) : !typesKnown ? (
+        ) : !typesKnown || typesQuery.isError ? (
           <Notice tone="slate">
-            {typesQuery.isError
-              ? 'Provider selection could not be loaded. You can still run the lookup; the server decides which configured providers support this indicator type.'
-              : 'The API did not report provider coverage for this indicator type. The server decides which configured providers are contacted.'}
+            Lookup disabled until the provider list is available.{' '}
+            <Button size="sm" variant="outline" onClick={() => void typesQuery.refetch()}>Retry</Button>
           </Notice>
         ) : noProvider ? (
           <Notice tone="amber">
@@ -649,9 +660,9 @@ export function EnrichIndicatorDialog({
         <label className="flex items-start gap-2.5 rounded-control border border-line bg-panel-raised p-3 text-sm text-fg-secondary">
           <Checkbox
             checked={consent}
-            onChange={(event) => setConsent(event.target.checked)}
+            onChange={(event) => setApproved(event.target.checked ? scope : '')}
             className="mt-0.5"
-            disabled={pending}
+            disabled={pending || noProvider || !targeted.length}
           />
           <span>
             I consent to sending this indicator’s normalized value to the external threat-intelligence providers
@@ -680,6 +691,7 @@ export function EnrichIndicatorDialog({
           </p>
         ) : null}
 
+        <div ref={responsePanel} />
         {mutation.isError ? (
           <ErrorAlert title="Lookup failed" message={plainText(errorMessage(mutation.error), 500)} />
         ) : null}
@@ -688,7 +700,7 @@ export function EnrichIndicatorDialog({
           <div className="space-y-3" aria-live="polite">
             <div className="rounded-control border border-line bg-inset p-3">
               <p className="text-2xs font-semibold uppercase tracking-label text-fg-muted">
-                Aggregate stored response
+                Lookup response
               </p>
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
                 <StatusBadge value={result.verdict} label={verdictLabel(result.verdict)} />
@@ -759,8 +771,7 @@ export function EnrichIndicatorDialog({
 
         {mutation.isSuccess && result?.enrichment_status === 'enriched' && investigationId ? (
           <p className="flex items-center gap-1 text-2xs text-fg-muted">
-            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Linked investigation risk and findings are
-            recalculated only from local evidence; provider results stay separate.
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Review the linked investigation for any changes to findings or risk.
           </p>
         ) : null}
       </div>

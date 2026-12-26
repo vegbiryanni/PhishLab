@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Database,
@@ -40,6 +40,7 @@ import {
   providerLabel,
   providerStatusLabel,
   sortResultsNewestFirst,
+  latestPerProvider,
   urlHasVisibleRedactions,
   verdictLabel,
   verdictNote,
@@ -190,6 +191,7 @@ function LinkedInvestigationRow({ link }: { link: IndicatorLinkedInvestigation }
 
 export function IndicatorDetailPage() {
   const { indicatorId = '' } = useParams();
+  const feedback = plainText(useLocation().state?.lookup, 1200);
   const { me, can } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -260,6 +262,8 @@ export function IndicatorDetailPage() {
   const data = query.data;
   const { indicator, investigations, providers, lookup_eligible } = data;
   const results = sortResultsNewestFirst(data.intelligence_results ?? []);
+  const latest = latestPerProvider(results);
+  const history = results.filter(row => !latest.includes(row));
   const canLookup = can('run_intelligence_lookup');
   const isAdmin = me?.role === 'admin';
   const linked = investigations.length > 0;
@@ -267,6 +271,7 @@ export function IndicatorDetailPage() {
   const extractionSources = distinctExtractionSources(investigations);
   const detectionModules = distinctDetectionModules(investigations);
   const confidenceValues = investigations
+    .filter((link) => link.confidence != null)
     .map((link) => Number(link.confidence))
     .filter((value) => Number.isFinite(value));
   const maxConfidence = confidenceValues.length ? Math.max(...confidenceValues) : null;
@@ -328,7 +333,7 @@ export function IndicatorDetailPage() {
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" /> Refresh
             </Button>
-            {canLookup && lookup_eligible ? (
+            {canLookup && lookup_eligible && providers.can_enrich ? (
               <Button onClick={() => setEnrichOpen(true)}>
                 <Radar className="h-4 w-4" aria-hidden="true" /> Enrich with threat intel
               </Button>
@@ -353,6 +358,7 @@ export function IndicatorDetailPage() {
       />
 
       <div className="space-y-4">
+        {feedback && <Notice className="break-words"><span role="status">Lookup on arrival: {feedback}</span></Notice>}
         {deleteMutation.isError ? (
           <ErrorAlert
             title={deleteConflict ? 'Indicator cannot be deleted while linked' : 'Delete failed'}
@@ -373,7 +379,7 @@ export function IndicatorDetailPage() {
           <Panel>
             <PanelHeader
               title="Indicator identity"
-              description="Static identity and local classification. Values are rendered as plain text and are never opened, resolved or visited from this page."
+              description="Values are displayed as text. Copy only into approved analysis tools."
             />
             <div className="space-y-4 p-4">
               <div className="grid gap-4 lg:grid-cols-2">
@@ -391,7 +397,7 @@ export function IndicatorDetailPage() {
                   <p className="mt-1 text-2xs leading-relaxed text-fg-muted">
                     {redacted
                       ? 'This stored value contains redactions applied by the API ([REDACTED] or ***@). The copy control copies the stored redacted display value only.'
-                      : 'URL display values are redacted by the API for sensitive query-string secrets before storage. Copy copies the stored redacted display value.'}
+                      : 'Copy uses the display value returned by PhishLab.'}
                   </p>
                 </div>
                 <div className="min-w-0">
@@ -406,7 +412,7 @@ export function IndicatorDetailPage() {
                     />
                   </div>
                   <p className="mt-1 text-2xs leading-relaxed text-fg-muted">
-                    Used for deduplication and outbound lookups
+                    {indicator.indicator_type === 'url' ? 'Lookups can include query values hidden here' : 'Used for deduplication'}
                     {normalizedDiffers ? '.' : ' (identical to the display value).'}
                   </p>
                 </div>
@@ -414,7 +420,7 @@ export function IndicatorDetailPage() {
 
               <StatStrip>
                 <Stat
-                  label="Risk level (local static)"
+                  label="Indicator risk"
                   value={
                     <span className="inline-flex flex-wrap items-center gap-1.5">
                       <SeverityBadge severity={indicator.risk_level} />
@@ -425,8 +431,8 @@ export function IndicatorDetailPage() {
                   }
                   hint={
                     indicator.risk_level === 'unknown'
-                      ? 'No local static classification was assigned. This does not mean the indicator is safe.'
-                      : 'Assigned by local static heuristics, independent of external providers.'
+                      ? 'Unclassified. Safety is unknown.'
+                      : 'External findings can raise this risk. The original local rating is unavailable.'
                   }
                 />
                 <Stat
@@ -585,7 +591,7 @@ export function IndicatorDetailPage() {
             <PanelHeader
               title="External intelligence"
               count={results.length}
-              description="Stored third-party provider results returned for this indicator, newest first. External reputation is kept separate from local evidence and provider verdicts are never merged into one another."
+              description="Latest stored result per provider, newest first. Expand earlier results to compare changes over time."
             />
             <div className="space-y-4 p-4">
               <div className="rounded-control border border-line bg-inset p-3.5">
@@ -663,9 +669,17 @@ export function IndicatorDetailPage() {
 
               {results.length ? (
                 <div className="space-y-3">
-                  {results.map((row) => (
+                  {latest.map((row) => (
                     <ProviderResultCard key={row.id} row={row} />
                   ))}
+                  {history.length > 0 && (
+                    <details className="space-y-3">
+                      <summary className="cursor-pointer rounded-control border border-line bg-inset p-3 text-sm font-semibold text-fg focus-visible:ring-2 focus-visible:ring-accent">
+                        Earlier stored results ({history.length})
+                      </summary>
+                      {history.map(row => <ProviderResultCard key={row.id} row={row} />)}
+                    </details>
+                  )}
                 </div>
               ) : (
                 <EmptyState
@@ -683,8 +697,7 @@ export function IndicatorDetailPage() {
               )}
 
               <p className="text-2xs leading-relaxed text-fg-muted">
-                Lookup history limitation: the detail API returns stored provider results only (most recent stored rows,
-                possibly capped) and does not expose a complete attempt log. Failed or skipped provider attempts that
+                Lookup history includes up to 30 recent stored results. Failed or skipped provider attempts that
                 stored no result may not appear here. Failed and skipped lookups are never treated as clean.
               </p>
             </div>

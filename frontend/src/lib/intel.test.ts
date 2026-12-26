@@ -417,6 +417,7 @@ describe('provider response facts', () => {
   });
 
   it('parses URLhaus list, URL and payload forms', () => {
+    expect(providerFacts('urlhaus', {url_count: 2})).not.toContainEqual({label: 'Listed',value:'No'});
     const listFacts = Object.fromEntries(
       providerFacts('urlhaus', { url_count: 3, found: true, blacklists: { spamhaus_dbl: true, surbl: false } }).map((fact) => [
         fact.label,

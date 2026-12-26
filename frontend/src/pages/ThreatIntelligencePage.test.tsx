@@ -5,7 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AuthContext } from '../lib/auth-context';
 import { ApiError, api } from '../lib/api';
-import type { HealthCheckResponse, IntelligenceResultsResponse, Me, ProvidersResponse } from '../types';
+import type { HealthCheckResponse, Me, ProvidersResponse } from '../types';
 import { ThreatIntelligencePage } from './ThreatIntelligencePage';
 import {
   DNS_ERROR_RESULT,
@@ -183,16 +183,16 @@ describe('ThreatIntelligencePage overview and providers', () => {
     const urlhaus = await screen.findByRole('article', { name: 'URLhaus provider' });
     expect(within(urlhaus).getByText('Last check or lookup succeeded')).toBeInTheDocument();
     expect(within(urlhaus).getByText('example.com resolved for probe.')).toBeInTheDocument();
-    expect(within(urlhaus).getByText('Outcome: Health probe succeeded')).toBeInTheDocument();
+    expect(within(urlhaus).queryByText('Outcome: Health probe succeeded')).toBeNull();
 
     const dns = screen.getByRole('article', { name: 'DNS provider' });
     expect(within(dns).getByText('Last check or lookup failed')).toBeInTheDocument();
     expect(within(dns).getByText('Probe <script>window.__phase4Xss=1</script> failed.')).toBeInTheDocument();
-    expect(within(dns).getByText('Outcome: Health probe failed')).toBeInTheDocument();
+    expect(within(dns).queryByText('Outcome: Health probe failed')).toBeNull();
 
     const rdap = screen.getByRole('article', { name: 'RDAP provider' });
     expect(within(rdap).getByText('Rate limited at last check')).toBeInTheDocument();
-    expect(within(rdap).getByText('Outcome: Health probe skipped — rate limited')).toBeInTheDocument();
+    expect(rdap).toHaveTextContent('retry in 60s');
 
     // Provider messages are rendered as text, never as HTML.
     expect(document.querySelector('script')).toBeNull();
