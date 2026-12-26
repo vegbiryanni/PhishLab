@@ -163,16 +163,16 @@ function SidebarContent({
   );
 }
 
-const MIGRATED_ROUTES = new Set(['/', '/investigations', '/analysis', '/intelligence', '/iocs']);
+const MIGRATED_ROUTES = new Set(['/', '/investigations', '/analysis', '/intelligence', '/iocs', '/campaigns']);
 const MIGRATED_INVESTIGATION_WORKSPACE = /^\/investigations\/[^/]+(?:\/[^/]+)?$/;
-const MIGRATED_IOC_DETAIL = /^\/iocs\/[^/]+$/;
+const MIGRATED_DETAIL = /^\/(?:iocs|campaigns)\/[^/]+$/;
 
 function isMigratedRoute(pathname: string): boolean {
   const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
   if (MIGRATED_ROUTES.has(normalized)) return true;
   // Phase 4 migrated the Threat Intelligence page, IOC Explorer and indicator detail.
   // Phase 3 migrated the investigation detail workspace (all 11 tab routes).
-  return MIGRATED_INVESTIGATION_WORKSPACE.test(normalized) || MIGRATED_IOC_DETAIL.test(normalized);
+  return MIGRATED_INVESTIGATION_WORKSPACE.test(normalized) || MIGRATED_DETAIL.test(normalized);
 }
 
 export function Layout() {
@@ -357,7 +357,7 @@ export function Layout() {
               light palette; remove this scope as each page is redesigned.
               Migrated routes (overview, email analysis, investigation queue,
               the investigation detail workspace with its tabs, Threat
-              Intelligence, IOC Explorer and indicator detail) use the semantic
+              Intelligence, IOC Explorer, indicator detail and campaigns) use the semantic
               tokens in both themes. */}
           <PortalScope
             className={cn(

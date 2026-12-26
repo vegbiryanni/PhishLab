@@ -245,6 +245,8 @@ describe('Layout phased theme scope', () => {
     '/intelligence',
     '/iocs',
     '/iocs/abc-123',
+    '/campaigns',
+    '/campaigns/abc-123',
   ])(
     'uses the migrated semantic theme scope on %s',
     (path) => {
@@ -254,7 +256,7 @@ describe('Layout phased theme scope', () => {
     },
   );
 
-  it.each(['/campaigns', '/reports', '/investigations-other'])(
+  it.each(['/campaigns-other', '/reports', '/investigations-other'])(
     'keeps the legacy light scope for the not-yet-migrated route %s',
     (path) => {
       const { container, unmount } = renderLayout(makeAuth('admin', ALL_PERMISSIONS), path);

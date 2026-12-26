@@ -10,7 +10,7 @@ import {
   Badge,
   Button,
   Card,
-  ConfirmDialog,
+  Modal,
   ErrorAlert,
   Input,
   Label,
@@ -26,18 +26,16 @@ const STATUS_OPTIONS = ['potential', 'confirmed', 'monitoring', 'closed'];
 const SEVERITY_OPTIONS = ['critical', 'high', 'medium', 'low', 'informational'];
 const SORT_OPTIONS = [
   { value: 'last_seen:desc', label: 'Last seen (newest)' },
+  { value: 'last_seen:asc', label: 'Last seen (oldest)' },
+  { value: 'first_seen:asc', label: 'First seen (oldest)' },
+  { value: 'confidence:asc', label: 'Lowest confidence' },
+  { value: 'created_at:asc', label: 'Earliest created' },
+  { value: 'campaign_name:desc', label: 'Name (Z → A)' },
   { value: 'first_seen:desc', label: 'First seen (newest)' },
   { value: 'confidence:desc', label: 'Highest confidence' },
   { value: 'created_at:desc', label: 'Recently created' },
   { value: 'campaign_name:asc', label: 'Name (A → Z)' },
 ];
-
-const STATUS_TONES: Record<string, string> = {
-  potential: 'border-amber-200 bg-amber-50 text-amber-800',
-  confirmed: 'border-rose-200 bg-rose-50 text-rose-700',
-  monitoring: 'border-sky-200 bg-sky-50 text-sky-700',
-  closed: 'border-slate-200 bg-slate-100 text-slate-600',
-};
 
 export function CampaignsPage() {
   const { me } = useAuth();
@@ -74,17 +72,29 @@ export function CampaignsPage() {
 
   const rebuildMutation = useMutation({
     mutationFn: (threshold: number | undefined) =>
-      api.post<{ campaigns: number; single_member_campaigns?: number; investigations_considered?: number; message: string }>(
-        '/campaigns/rebuild',
-        threshold === undefined ? {} : { threshold },
-      ),
+      api.post<{
+        campaigns: number;
+        single_member_campaigns?: number;
+        investigations_considered?: number;
+        message: string;
+      }>('/campaigns/rebuild', threshold === undefined ? {} : { threshold }),
     onSuccess: (data) => {
       setRebuildOpen(false);
       setThresholdInput('');
       setRebuildMessage(data.message);
-      void queryClient.invalidateQueries({ queryKey: ['campaigns'] });
-      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
-      void queryClient.invalidateQueries({ queryKey: ['investigations'] });
+      clearFilters();
+      for (const key of [
+        'campaigns',
+        'campaign',
+        'campaign-graph',
+        'dashboard',
+        'investigations',
+        'investigation',
+        'investigation-overview',
+        'investigation-timeline',
+      ]) {
+        void queryClient.invalidateQueries({ queryKey: [key] });
+      }
     },
   });
 
@@ -109,6 +119,7 @@ export function CampaignsPage() {
   }
 
   function confirmRebuild() {
+    if (rebuildMutation.isPending || !isAdmin) return;
     if (thresholdInput.trim()) {
       const value = Number(thresholdInput);
       if (!Number.isFinite(value) || value < 0.3 || value > 1) return;
@@ -123,17 +134,22 @@ export function CampaignsPage() {
   const hasFilters = ['q', 'status', 'severity'].some((key) => searchParams.get(key));
   const activeSort = `${params.sort}:${params.order}`;
   const thresholdValue = thresholdInput.trim() ? Number(thresholdInput) : undefined;
-  const thresholdInvalid = thresholdInput.trim() !== '' && (!Number.isFinite(thresholdValue) || (thresholdValue ?? 0) < 0.3 || (thresholdValue ?? 0) > 1);
+  const thresholdInvalid =
+    thresholdInput.trim() !== '' &&
+    (!Number.isFinite(thresholdValue) || (thresholdValue ?? 0) < 0.3 || (thresholdValue ?? 0) > 1);
 
   return (
     <div>
       <PageHeader
-        eyebrow="Campaign intelligence"
-        title="Correlated campaign clusters"
-        description="Conservative clusters built from shared technical artifacts such as URLs, attachment hashes, IPs, domains, sender addresses, subject wording and content patterns. Grouping is a correlation hypothesis, not attribution."
+        title="Campaign intelligence"
+        description="Review grouped emails, inspect shared evidence and track decisions. Shared infrastructure alone cannot identify an attacker."
         actions={
           <>
-            <Button variant="outline" onClick={() => void query.refetch()} loading={query.isFetching && !query.isLoading}>
+            <Button
+              variant="outline"
+              onClick={() => void query.refetch()}
+              loading={query.isFetching && !query.isLoading}
+            >
               <RefreshCw className="h-4 w-4" aria-hidden="true" /> Refresh
             </Button>
             {isAdmin ? (
@@ -153,52 +169,38 @@ export function CampaignsPage() {
 
       <div className="space-y-4">
         {rebuildMessage ? <Notice tone="sky">{rebuildMessage}</Notice> : null}
-        {rebuildMutation.isError ? (
-          <ErrorAlert title="Campaign rebuild failed" message={errorMessage(rebuildMutation.error)} />
-        ) : null}
-
-        {data ? (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {STATUS_OPTIONS.map((status) => (
-              <button
-                key={status}
-                type="button"
-                onClick={() => patchParams({ status: searchParams.get('status') === status ? null : status })}
-                className={`card flex items-center justify-between p-4 text-left transition hover:border-slate-300 hover:shadow-md ${
-                  searchParams.get('status') === status ? 'ring-2 ring-sky-400' : ''
-                }`}
-              >
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{titleCase(status)}</p>
-                  <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-950">{data.status_counts[status] ?? 0}</p>
-                </div>
-                <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${STATUS_TONES[status]}`}>
-                  {titleCase(status)}
-                </span>
-              </button>
-            ))}
-          </div>
-        ) : null}
-
-        <Notice tone="slate">
-          {data?.note ??
-            'Campaign groupings are potential clusters assembled from shared technical indicators. A grouping is a correlation hypothesis and not attribution; confirm only after analyst review.'}{' '}
-          {data ? (
-            <span className="font-medium text-slate-700">
-              Current correlation threshold: {formatPercent(data.threshold)}. Only investigations with risk score ≥ 20 are eligible.
-            </span>
-          ) : null}
-        </Notice>
-
         <Card>
+          {data && (
+            <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
+              <span className="mr-2 text-xs font-medium text-fg-muted">All campaigns by status</span>
+              {STATUS_OPTIONS.map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => patchParams({ status: searchParams.get('status') === status ? null : status })}
+                  aria-pressed={params.status === status}
+                  className="flex items-center gap-2 rounded-control border border-line px-3 py-2 text-xs text-fg-secondary hover:bg-panel-hover focus-visible:ring-2 focus-visible:ring-accent aria-pressed:border-accent aria-pressed:bg-accent/10 aria-pressed:text-accent"
+                >
+                  {titleCase(status)} <strong className="tabular-nums">{data.status_counts[status] ?? 0}</strong>
+                </button>
+              ))}
+              <span className="ml-auto text-xs text-fg-muted">
+                Correlation threshold <strong className="text-fg">{formatPercent(data.threshold)}</strong>
+              </span>
+            </div>
+          )}
           <div className="space-y-3 p-4">
             <form onSubmit={submitSearch} className="flex flex-wrap items-end gap-2">
-              <div className="min-w-[16rem] flex-1">
+              <div className="min-w-0 basis-full sm:flex-1">
                 <Label htmlFor="campaign-search">Search campaigns</Label>
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                  <Search
+                    className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-muted"
+                    aria-hidden="true"
+                  />
                   <Input
                     id="campaign-search"
+                    maxLength={200}
                     value={searchInput}
                     onChange={(event) => setSearchInput(event.target.value)}
                     placeholder="Campaign name, number or description…"
@@ -206,7 +208,9 @@ export function CampaignsPage() {
                   />
                 </div>
               </div>
-              <Button type="submit" variant="secondary">Search</Button>
+              <Button type="submit" variant="secondary">
+                Search
+              </Button>
               {hasFilters ? (
                 <Button variant="ghost" onClick={clearFilters}>
                   <X className="h-4 w-4" aria-hidden="true" /> Clear filters
@@ -214,7 +218,7 @@ export function CampaignsPage() {
               ) : null}
             </form>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <div>
                 <Label htmlFor="campaign-status">Status</Label>
                 <Select
@@ -223,7 +227,11 @@ export function CampaignsPage() {
                   onChange={(event) => patchParams({ status: event.target.value || null })}
                 >
                   <option value="">All statuses</option>
-                  {STATUS_OPTIONS.map((status) => <option key={status} value={status}>{titleCase(status)}</option>)}
+                  {STATUS_OPTIONS.map((status) => (
+                    <option key={status} value={status}>
+                      {titleCase(status)}
+                    </option>
+                  ))}
                 </Select>
               </div>
               <div>
@@ -234,20 +242,30 @@ export function CampaignsPage() {
                   onChange={(event) => patchParams({ severity: event.target.value || null })}
                 >
                   <option value="">All severities</option>
-                  {SEVERITY_OPTIONS.map((severity) => <option key={severity} value={severity}>{titleCase(severity)}</option>)}
+                  {SEVERITY_OPTIONS.map((severity) => (
+                    <option key={severity} value={severity}>
+                      {titleCase(severity)}
+                    </option>
+                  ))}
                 </Select>
               </div>
               <div>
                 <Label htmlFor="campaign-sort">Sort</Label>
                 <Select
                   id="campaign-sort"
-                  value={SORT_OPTIONS.some((option) => option.value === activeSort) ? activeSort : 'last_seen:desc'}
+                  value={
+                    SORT_OPTIONS.some((option) => option.value === activeSort) ? activeSort : 'last_seen:desc'
+                  }
                   onChange={(event) => {
                     const [sort, order] = event.target.value.split(':');
                     patchParams({ sort, order });
                   }}
                 >
-                  {SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                  {SORT_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
                 </Select>
               </div>
               <div>
@@ -257,7 +275,11 @@ export function CampaignsPage() {
                   value={String(params.page_size)}
                   onChange={(event) => patchParams({ page_size: event.target.value })}
                 >
-                  {[10, 20, 50].map((size) => <option key={size} value={size}>{size}</option>)}
+                  {Array.from(new Set([10, 20, 50, 100, Number(params.page_size)])).map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
                 </Select>
               </div>
             </div>
@@ -265,10 +287,21 @@ export function CampaignsPage() {
         </Card>
 
         {query.isLoading ? <LoadingState label="Loading campaigns…" /> : null}
-        {query.isError ? <ErrorAlert message={errorMessage(query.error)} onRetry={() => void query.refetch()} /> : null}
+        {query.isError ? (
+          <>
+            <ErrorAlert message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
+            <Button variant="outline" onClick={clearFilters}>
+              Reset view
+            </Button>
+          </>
+        ) : null}
 
         {data ? (
           <Card>
+            <h2 aria-live="polite" className="px-4 py-3 text-sm font-semibold text-fg">
+              {data.total} campaign{data.total === 1 ? '' : 's'}
+              {hasFilters ? ' matching filters' : ''}
+            </h2>
             <div className="table-wrap">
               <table className="data-table">
                 <thead>
@@ -280,44 +313,68 @@ export function CampaignsPage() {
                     <th>Members</th>
                     <th>First seen</th>
                     <th>Last seen</th>
+                    <th>Relationships</th>
                   </tr>
                 </thead>
                 <tbody>
                   {items.length ? (
                     items.map((campaign: Campaign) => (
                       <tr key={campaign.id}>
-                        <td className="max-w-[26rem]">
+                        <td className="min-w-[14rem] max-w-[24rem] break-words">
                           <Link to={`/campaigns/${campaign.id}`} className="link text-xs font-semibold">
                             {campaign.campaign_number}
                           </Link>
-                          <p className="mt-0.5 text-sm font-medium text-slate-900">{campaign.campaign_name}</p>
+                          <p className="mt-0.5 line-clamp-2 text-sm font-medium text-fg">
+                            {campaign.campaign_name}
+                          </p>
                           {campaign.description ? (
-                            <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-slate-500">{campaign.description}</p>
+                            <p className="mt-0.5 line-clamp-1 text-2xs text-fg-muted">{campaign.description}</p>
                           ) : null}
                         </td>
                         <td>
                           <SeverityBadge severity={campaign.severity} />
                         </td>
-                        <td className="text-xs font-semibold tabular-nums text-slate-800">{formatPercent(campaign.confidence)}</td>
-                        <td><StatusBadge value={campaign.status} /></td>
+                        <td className="text-xs font-semibold tabular-nums">
+                          {formatPercent(campaign.confidence)}
+                        </td>
                         <td>
-                          <Badge tone={campaign.member_count > 1 ? 'sky' : 'amber'}>
+                          <StatusBadge value={campaign.status} />
+                        </td>
+                        <td>
+                          <Badge tone={campaign.member_count > 1 ? 'sky' : 'slate'}>
                             {campaign.member_count} member{campaign.member_count === 1 ? '' : 's'}
                           </Badge>
                         </td>
-                        <td className="whitespace-nowrap text-[11px] text-slate-500">{formatDate(campaign.first_seen, false)}</td>
-                        <td className="whitespace-nowrap text-[11px] text-slate-500">{formatDate(campaign.last_seen, false)}</td>
+                        <td className="whitespace-nowrap text-xs">{formatDate(campaign.first_seen, false)}</td>
+                        <td className="whitespace-nowrap text-xs">{formatDate(campaign.last_seen, false)}</td>
+                        <td>
+                          <Link
+                            aria-label={`Graph for ${campaign.campaign_number}`}
+                            className="link inline-flex items-center gap-1 text-xs"
+                            to={`/campaigns/${campaign.id}?view=graph`}
+                          >
+                            <GitBranch className="h-4 w-4" />
+                            Graph
+                          </Link>
+                        </td>
                       </tr>
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={7} className="px-4 py-12 text-center">
-                        <FolderKanban className="mx-auto h-6 w-6 text-slate-300" aria-hidden="true" />
-                        <p className="mt-2 text-sm font-medium text-slate-700">No campaign clusters match these filters</p>
-                        <p className="mx-auto mt-1 max-w-lg text-xs leading-relaxed text-slate-500">
+                      <td colSpan={8} className="px-4 py-12 text-center">
+                        <FolderKanban className="mx-auto h-6 w-6 text-fg-muted" aria-hidden="true" />
+                        <p className="mt-2 text-sm font-medium text-fg">
+                          {data.total
+                            ? 'No campaigns on this page'
+                            : hasFilters
+                              ? 'No campaigns match these filters'
+                              : 'No campaigns yet'}
+                        </p>
+                        {data.page > 1 && <Button onClick={() => patchParams({})}>First page</Button>}
+                        <p className="mx-auto mt-1 max-w-lg text-xs leading-relaxed text-fg-muted">
                           {hasFilters
                             ? 'Adjust or clear the filters above.'
-                            : 'Campaigns appear after completed analyses share enough technical overlap. Administrators can rebuild clusters from scratch or analysts can add investigations manually.'}
+                            : 'Completed investigations can start a campaign or join an existing group.'}
                         </p>
                       </td>
                     </tr>
@@ -336,9 +393,10 @@ export function CampaignsPage() {
         ) : null}
       </div>
 
-      <ConfirmDialog
+      <Modal
         open={rebuildOpen}
         onOpenChange={(open) => {
+          if (rebuildMutation.isPending) return;
           setRebuildOpen(open);
           if (!open) {
             setThresholdInput('');
@@ -346,39 +404,62 @@ export function CampaignsPage() {
           }
         }}
         title="Rebuild all campaign clusters?"
-        description={
-          <div className="space-y-3">
-            <p>
-              All existing campaign clusters are recreated from current analysis output. Existing campaign titles, descriptions and
-              statuses are reset because campaigns are rebuilt from scratch.
-            </p>
-            <div>
-              <Label htmlFor="rebuild-threshold">Optional custom correlation threshold (0.3 – 1.0)</Label>
-              <Input
-                id="rebuild-threshold"
-                type="number"
-                min={0.3}
-                max={1}
-                step={0.05}
-                value={thresholdInput}
-                onChange={(event) => setThresholdInput(event.target.value)}
-                placeholder={`Use current setting (${data?.threshold ?? 0.55})`}
-              />
-              {thresholdInvalid ? (
-                <p className="mt-1 text-[11px] text-rose-600">Enter a value between 0.3 and 1.0, or leave blank to use the saved threshold.</p>
-              ) : (
-                <p className="mt-1 text-[11px] text-slate-500">
-                  This run-only override does not change the saved setting. Higher thresholds require stronger overlap.
-                </p>
-              )}
-            </div>
-            {rebuildMutation.isError ? <ErrorAlert message={errorMessage(rebuildMutation.error)} /> : null}
-          </div>
+        description="This affects all campaigns, including those outside the current filters."
+        footer={
+          <>
+            <Button
+              variant="outline"
+              disabled={rebuildMutation.isPending}
+              onClick={() => {
+                setRebuildOpen(false);
+                setThresholdInput('');
+                rebuildMutation.reset();
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              disabled={thresholdInvalid}
+              loading={rebuildMutation.isPending}
+              onClick={confirmRebuild}
+            >
+              Confirm rebuild
+            </Button>
+          </>
         }
-        confirmLabel="Rebuild campaigns"
-        loading={rebuildMutation.isPending}
-        onConfirm={confirmRebuild}
-      />
+      >
+        <div className="space-y-3">
+          <Notice tone="rose">
+            Rebuilding replaces all groupings. Campaign titles, descriptions and statuses will reset. Manual
+            memberships and existing campaign links may be lost. Investigations are kept.
+          </Notice>
+          <div>
+            <Label htmlFor="rebuild-threshold">Optional custom correlation threshold (0.3 – 1.0)</Label>
+            <Input
+              id="rebuild-threshold"
+              type="number"
+              min={0.3}
+              max={1}
+              step={0.05}
+              value={thresholdInput}
+              onChange={(event) => setThresholdInput(event.target.value)}
+              placeholder="Use the saved threshold"
+            />
+            {thresholdInvalid ? (
+              <p role="alert" className="mt-1 text-xs text-critical">
+                Enter a value between 0.3 and 1.0, or leave blank to use the saved threshold.
+              </p>
+            ) : (
+              <p className="mt-1 text-xs text-fg-muted">
+                This run-only override does not change the saved setting. Higher thresholds require stronger
+                overlap.
+              </p>
+            )}
+          </div>
+          {rebuildMutation.isError ? <ErrorAlert message={errorMessage(rebuildMutation.error)} /> : null}
+        </div>
+      </Modal>
     </div>
   );
 }
