@@ -1,0 +1,33 @@
+From: PayPal Service <service@paypal-secure.example>
+To: customer@phishlab.example
+Subject: Your PayPal account has been limited
+Date: Tue, 01 Dec 2026 13:28:00 +0000
+Message-ID: <synthetic-04@phishlab.invalid>
+MIME-Version: 1.0
+Received: from mx.paypal-secure.example (mx.paypal-secure.example
+ [198.51.100.52]) by mx.phishlab.invalid with ESMTPS id synth-198-51-100-52;
+ Tue, 01 Dec 2026 09:00:00 +0000
+Received-SPF: softfail client-ip=203.0.113.18;
+ envelope-from=service@paypal-secure.example; helo=smtp.invalid
+Authentication-Results:
+ mx.phishlab.invalid; dkim=fail; spf=softfail; dmarc=fail
+Content-Type: multipart/alternative;
+ boundary="===============1817091078277796599=="
+
+--===============1817091078277796599==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+We noticed unusual activity. Your PayPal account has been limited. Confirm yo=
+ur identity and billing information at https://xn--pypal-4ve.com/verify-accou=
+nt
+
+--===============1817091078277796599==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><p>Your PayPal account has been limited.</p><p><a href=3D"https:/=
+/xn--pypal-4ve.com/verify-account">Restore your account</a></p></body></html>
+
+--===============1817091078277796599==--

@@ -1,0 +1,28 @@
+# Local environment and secrets
+.env
+.env.*
+var/
+.venv/
+venv/
+
+# Python caches and tool outputs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+reports/
+
+# Tests and local databases
+tests/
+*.sqlite
+*.db
+*.log
+
+# Docs and VCS
+*.md
+.git/
+.gitignore

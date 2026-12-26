@@ -1,0 +1,33 @@
+From: Shipping Dept <shipping@parcel-tracking.example>
+To: ops@phishlab.example
+Subject: Shipping label required - download now
+Date: Tue, 01 Dec 2026 09:56:00 +0000
+Message-ID: <synthetic-08@phishlab.invalid>
+MIME-Version: 1.0
+Received: from smtp.parcel-tracking.example (smtp.parcel-tracking.example
+ [198.51.100.90]) by mx.phishlab.invalid with ESMTPS id synth-198-51-100-90;
+ Tue, 01 Dec 2026 09:00:00 +0000
+Received-SPF: fail client-ip=203.0.113.14;
+ envelope-from=shipping@parcel-tracking.example; helo=smtp.invalid
+Authentication-Results: mx.phishlab.invalid; dkim=none; spf=fail; dmarc=fail
+Content-Type: multipart/mixed; boundary="===============5682433695019951045=="
+
+--===============5682433695019951045==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Your shipment is on hold. Download and run the attached tracking application =
+immediately to confirm your delivery address or the parcel will be returned.
+
+--===============5682433695019951045==
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="shipping_label.exe"
+MIME-Version: 1.0
+
+TVqQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQ
+kJCQkJCQkFRoaXMgaXMgYW4gaW5lcnQgc3ludGhldGljIHBsYWNlaG9sZGVyOyBub3RoaW5nIGlz
+IGV4ZWN1dGVkLg0KAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAA==
+
+--===============5682433695019951045==--

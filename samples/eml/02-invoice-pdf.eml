@@ -1,0 +1,36 @@
+From: Billing <billing@vendor.example>
+To: finance@phishlab.example
+Subject: Invoice INV-2041 for November services
+Date: Tue, 01 Dec 2026 10:07:00 +0000
+Message-ID: <synthetic-01@phishlab.invalid>
+MIME-Version: 1.0
+Received: from mail.vendor.example (mail.vendor.example [203.0.113.12]) by
+ mx.phishlab.invalid with ESMTPS id synth-203-0-113-12; Tue, 01 Dec 2026
+ 09:00:00 +0000
+Received-SPF: pass client-ip=203.0.113.14;
+ envelope-from=billing@vendor.example; helo=smtp.invalid
+Authentication-Results: mx.phishlab.invalid; dkim=pass; spf=pass; dmarc=pass
+Content-Type: multipart/mixed; boundary="===============2849358444559723809=="
+
+--===============2849358444559723809==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hello,
+
+Please find attached invoice INV-2041 for November services, payable within 3=
+0 days as per contract.
+
+Regards,
+Billing
+
+--===============2849358444559723809==
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="INV-2041.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZz4+ZW5kb2JqCiUgc3ludGhldGljIGluZXJ0
+IGludm9pY2UK
+
+--===============2849358444559723809==--

@@ -1,0 +1,22 @@
+From: PhishLab Team <newsletter@phishlab.example>
+To: analyst@phishlab.example
+Subject: Quarterly security awareness newsletter
+Date: Tue, 01 Dec 2026 09:00:00 +0000
+Message-ID: <synthetic-00@phishlab.invalid>
+MIME-Version: 1.0
+Received: from mail.phishlab.example (mail.phishlab.example [203.0.113.11]) by
+ mx.phishlab.invalid with ESMTPS id synth-203-0-113-11; Tue, 01 Dec 2026
+ 09:00:00 +0000
+Received-SPF: pass client-ip=203.0.113.14;
+ envelope-from=newsletter@phishlab.example; helo=smtp.invalid
+Authentication-Results: mx.phishlab.invalid; dkim=pass; spf=pass; dmarc=pass
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hello team,
+
+This quarter's awareness newsletter covers password hygiene and how to report=
+ suspicious messages using the PhishLab report button. No action is required.
+
+Thank you,
+Security Awareness Team

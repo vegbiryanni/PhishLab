@@ -1,0 +1,147 @@
+name: phishlab
+
+x-backend-build: &backend-build
+  context: ./backend
+  dockerfile: Dockerfile
+
+# Shared non-secret environment for the API and Celery worker. Secrets are
+# interpolated from the git-ignored .env file (or the process environment);
+# no credentials are baked into this file or the images.
+x-backend-environment: &backend-environment
+  APP_NAME: "PhishLab"
+  APP_ENV: "${APP_ENV:-production}"
+  LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+  DATABASE_URL: "postgresql+psycopg://${POSTGRES_USER:-phishlab}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@postgres:5432/${POSTGRES_DB:-phishlab}"
+  REDIS_URL: "redis://redis:6379/0"
+  SECRET_KEY: "${SECRET_KEY:?SECRET_KEY must be set in .env}"
+  ACCESS_TOKEN_EXPIRE_MINUTES: "${ACCESS_TOKEN_EXPIRE_MINUTES:-480}"
+  COOKIE_SECURE: "${COOKIE_SECURE:-false}"
+  COOKIE_SAMESITE: "${COOKIE_SAMESITE:-lax}"
+  CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:8080}"
+  ALLOWED_HOSTS: "${ALLOWED_HOSTS:-localhost,127.0.0.1,backend,frontend}"
+  RATE_LIMIT_ENABLED: "${RATE_LIMIT_ENABLED:-true}"
+  TASK_ALWAYS_EAGER: "false"
+  BOOTSTRAP_ADMIN_ENABLED: "${BOOTSTRAP_ADMIN_ENABLED:-true}"
+  BOOTSTRAP_ADMIN_USERNAME: "${BOOTSTRAP_ADMIN_USERNAME:-admin}"
+  BOOTSTRAP_ADMIN_EMAIL: "${BOOTSTRAP_ADMIN_EMAIL:-admin@phishlab.local}"
+  BOOTSTRAP_ADMIN_PASSWORD: "${BOOTSTRAP_ADMIN_PASSWORD:-}"
+  DOCS_ENABLED: "${DOCS_ENABLED:-false}"
+  MAX_UPLOAD_MB: "${MAX_UPLOAD_MB:-10}"
+  ARTIFACT_DIR: "/var/lib/phishlab/artifacts"
+  REPORT_DIR: "/var/lib/phishlab/reports"
+  SECRET_FILE: "/var/lib/phishlab/secret_key"
+  VIRUSTOTAL_API_KEY: "${VIRUSTOTAL_API_KEY:-}"
+  ABUSEIPDB_API_KEY: "${ABUSEIPDB_API_KEY:-}"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-phishlab}"
+      POSTGRES_USER: "${POSTGRES_USER:-phishlab}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - phishlab
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "1", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - phishlab
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  backend:
+    build: *backend-build
+    image: phishlab-backend:local
+    restart: unless-stopped
+    environment:
+      <<: *backend-environment
+      # Only the API container applies migrations and bootstraps the first admin.
+      PHISHLAB_RUN_MIGRATIONS: "1"
+    volumes:
+      - phishlab_data:/var/lib/phishlab
+    networks:
+      - phishlab
+    ports:
+      # Bound to loopback for local API docs and debugging. Public traffic
+      # should enter through the frontend reverse proxy.
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/system/health', timeout=4).status == 200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  worker:
+    build: *backend-build
+    image: phishlab-backend:local
+    restart: unless-stopped
+    command: ["celery", "-A", "app.celery_app.celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    environment:
+      <<: *backend-environment
+      PHISHLAB_RUN_MIGRATIONS: "0"
+    volumes:
+      - phishlab_data:/var/lib/phishlab
+    networks:
+      - phishlab
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.celery_app.celery_app inspect ping --timeout 5 -d celery@$$HOSTNAME | grep -q pong"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 30s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: "/api/v1"
+    image: phishlab-frontend:local
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    networks:
+      - phishlab
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:
+  phishlab_data:
+
+networks:
+  phishlab:
+    driver: bridge

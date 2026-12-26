@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+reports/
+e2e/.auth/
+
+.env
+.env.*
+.env.local
+
+Dockerfile
+.dockerignore
+*.md
+*.log

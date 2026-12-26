@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phishlab-backend"
+version = "1.0.0"
+description = "PhishLab email threat intelligence and phishing investigation platform"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+exclude = ["alembic/versions", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+# E501 is delegated to `ruff format`: long human-readable explanation and
+# rule strings inside the analyzers are intentional and not wrapped.
+ignore = ["E501", "S101", "B008", "S105", "S106", "S311", "S110"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "alembic"]
+skips = ["B101", "B110", "B311", "B608"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/celery_app.py", "alembic/*"]

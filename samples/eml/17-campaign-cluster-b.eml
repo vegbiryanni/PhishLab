@@ -1,0 +1,33 @@
+From: Account Services <accounts@secure-portal.example>
+To: victim1@phishlab.example
+Subject: Action required: confirm your account information
+Date: Tue, 01 Dec 2026 10:59:00 +0000
+Message-ID: <synthetic-17@phishlab.invalid>
+MIME-Version: 1.0
+Received: from smtp.secure-portal.example (smtp.secure-portal.example
+ [198.51.100.160]) by mx.phishlab.invalid with ESMTPS id synth-198-51-100-160;
+ Tue, 01 Dec 2026 09:00:00 +0000
+Received-SPF: softfail client-ip=203.0.113.18;
+ envelope-from=billing@secure-portal.example; helo=smtp.invalid
+Authentication-Results:
+ mx.phishlab.invalid; dkim=none; spf=softfail; dmarc=fail
+Content-Type: multipart/mixed; boundary="===============7034308936652887875=="
+
+--===============7034308936652887875==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Your account requires immediate verification. Please confirm your password an=
+d billing details at https://login-verify.secure-portal.example/session/verif=
+y?id=3D7781 within 24 hours or your account will be suspended.
+
+--===============7034308936652887875==
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="statement.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjQKJSBzeW50aGV0aWMgc2hhcmVkIGNhbXBhaWduIGF0dGFjaG1lbnQgKGluZXJ0KQox
+IDAgb2JqPDwvVHlwZS9DYXRhbG9nPj5lbmRvYmoK
+
+--===============7034308936652887875==--

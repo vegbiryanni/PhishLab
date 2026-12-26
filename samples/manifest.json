@@ -1,0 +1,287 @@
+{
+  "description": "Synthetic phishing-analysis test corpus. All messages are fabricated for testing.",
+  "count": 21,
+  "samples": [
+    {
+      "file": "01-legitimate-newsletter.eml",
+      "title": "Legitimate newsletter",
+      "synthetic": true,
+      "expected": {
+        "min_band": "informational",
+        "max_band": "low",
+        "must_include": []
+      }
+    },
+    {
+      "file": "02-invoice-pdf.eml",
+      "title": "Normal invoice with PDF",
+      "synthetic": true,
+      "expected": {
+        "min_band": "informational",
+        "max_band": "low",
+        "must_include": []
+      }
+    },
+    {
+      "file": "03-payroll-bec.eml",
+      "title": "Payroll BEC with Reply-To mismatch",
+      "synthetic": true,
+      "expected": {
+        "min_band": "high",
+        "max_band": "critical",
+        "must_include": [
+          "HDR_FROM_REPLY_TO_MISMATCH",
+          "CONTENT_BEC"
+        ]
+      }
+    },
+    {
+      "file": "04-microsoft-credential-phish.eml",
+      "title": "Microsoft credential phishing",
+      "synthetic": true,
+      "expected": {
+        "min_band": "high",
+        "max_band": "critical",
+        "must_include": [
+          "AUTH_SPF_FAIL",
+          "AUTH_DMARC_FAIL",
+          "DOM_BRAND_IMPERSONATION",
+          "URL_IP_BASED",
+          "CONTENT_CREDENTIAL_HARVESTING"
+        ]
+      }
+    },
+    {
+      "file": "05-paypal-punycode-phish.eml",
+      "title": "PayPal lookalike with punycode domain",
+      "synthetic": true,
+      "expected": {
+        "min_band": "high",
+        "max_band": "critical",
+        "must_include": [
+          "URL_PUNYCODE",
+          "DOM_BRAND_IMPERSONATION",
+          "AUTH_DMARC_FAIL"
+        ]
+      }
+    },
+    {
+      "file": "06-amazon-gift-card.eml",
+      "title": "Gift card / prize lure",
+      "synthetic": true,
+      "expected": {
+        "min_band": "medium",
+        "max_band": "high",
+        "must_include": [
+          "DOM_BRAND_IMPERSONATION",
+          "AUTH_SPF_FAIL",
+          "CONTENT_PRIZE_SCAM"
+        ]
+      }
+    },
+    {
+      "file": "07-dhl-shortener.eml",
+      "title": "DHL delivery lure using URL shortener",
+      "synthetic": true,
+      "expected": {
+        "min_band": "medium",
+        "max_band": "high",
+        "must_include": [
+          "URL_SHORTENER",
+          "DOM_BRAND_IMPERSONATION",
+          "CONTENT_URGENCY"
+        ]
+      }
+    },
+    {
+      "file": "08-docusign-html-attachment.eml",
+      "title": "HTML attachment with branded lure",
+      "synthetic": true,
+      "expected": {
+        "min_band": "medium",
+        "max_band": "critical",
+        "must_include": [
+          "ATT_HTML_ATTACHMENT",
+          "AUTH_DMARC_FAIL",
+          "DOM_BRAND_IMPERSONATION"
+        ]
+      }
+    },
+    {
+      "file": "09-executable-attachment.eml",
+      "title": "Executable attachment",
+      "synthetic": true,
+      "expected": {
+        "min_band": "medium",
+        "max_band": "critical",
+        "must_include": [
+          "ATT_EXECUTABLE",
+          "CONTENT_DELIVERY_SCAM",
+          "CONTENT_URGENCY"
+        ]
+      }
+    },
+    {
+      "file": "10-double-extension.eml",
+      "title": "Double-extension executable with MIME mismatch",
+      "synthetic": true,
+      "expected": {
+        "min_band": "high",
+        "max_band": "critical",
+        "must_include": [
+          "ATT_EXECUTABLE",
+          "ATT_DOUBLE_EXTENSION",
+          "ATT_MIME_MISMATCH"
+        ]
+      }
+    },
+    {
+      "file": "11-macro-document.eml",
+      "title": "Macro-enabled document request",
+      "synthetic": true,
+      "expected": {
+        "min_band": "medium",
+        "max_band": "critical",
+        "must_include": [
+          "CONTENT_ENABLE_MACROS"
+        ]
+      }
+    },
+    {
+      "file": "12-password-archive.eml",
+      "title": "Archive attachment from finance lure",
+      "synthetic": true,
+      "expected": {
+        "min_band": "informational",
+        "max_band": "medium",
+        "must_include": [
+          "ATT_ARCHIVE",
+          "AUTH_DMARC_FAIL"
+        ]
+      }
+    },
+    {
+      "file": "13-html-credential-form.eml",
+      "title": "HTML attachment containing credential form",
+      "synthetic": true,
+      "expected": {
+        "min_band": "medium",
+        "max_band": "critical",
+        "must_include": [
+          "ATT_HTML_ATTACHMENT",
+          "CONTENT_CREDENTIAL_HARVESTING",
+          "CONTENT_IT_SUPPORT_IMPERSONATION"
+        ]
+      }
+    },
+    {
+      "file": "14-fake-security-alert.eml",
+      "title": "Fake antivirus alert with redirect parameter",
+      "synthetic": true,
+      "expected": {
+        "min_band": "low",
+        "max_band": "high",
+        "must_include": [
+          "CONTENT_FAKE_SECURITY_ALERT",
+          "URL_SUSPICIOUS_PARAMS"
+        ]
+      }
+    },
+    {
+      "file": "15-it-support-impersonation.eml",
+      "title": "IT support impersonation requesting credentials",
+      "synthetic": true,
+      "expected": {
+        "min_band": "medium",
+        "max_band": "critical",
+        "must_include": [
+          "CONTENT_IT_SUPPORT_IMPERSONATION",
+          "CONTENT_CREDENTIAL_HARVESTING",
+          "CONTENT_ACCOUNT_THREAT"
+        ]
+      }
+    },
+    {
+      "file": "16-wire-transfer-bec.eml",
+      "title": "Wire transfer BEC with secrecy request",
+      "synthetic": true,
+      "expected": {
+        "min_band": "high",
+        "max_band": "critical",
+        "must_include": [
+          "HDR_FROM_REPLY_TO_MISMATCH",
+          "CONTENT_BEC",
+          "CONTENT_SECRECY_REQUEST"
+        ]
+      }
+    },
+    {
+      "file": "17-campaign-cluster-a.eml",
+      "title": "Campaign cluster sample 1",
+      "synthetic": true,
+      "expected": {
+        "min_band": "medium",
+        "max_band": "critical",
+        "must_include": [
+          "CONTENT_CREDENTIAL_HARVESTING",
+          "URL_CREDENTIAL_PATH"
+        ],
+        "campaign_group": "cluster-a"
+      }
+    },
+    {
+      "file": "17-campaign-cluster-b.eml",
+      "title": "Campaign cluster sample 2",
+      "synthetic": true,
+      "expected": {
+        "min_band": "medium",
+        "max_band": "critical",
+        "must_include": [
+          "CONTENT_CREDENTIAL_HARVESTING",
+          "URL_CREDENTIAL_PATH"
+        ],
+        "campaign_group": "cluster-a"
+      }
+    },
+    {
+      "file": "18-campaign-cluster-b.eml",
+      "title": "Campaign cluster sample 3",
+      "synthetic": true,
+      "expected": {
+        "min_band": "medium",
+        "max_band": "critical",
+        "must_include": [
+          "CONTENT_CREDENTIAL_HARVESTING",
+          "URL_CREDENTIAL_PATH"
+        ],
+        "campaign_group": "cluster-a"
+      }
+    },
+    {
+      "file": "19-lottery-scam.eml",
+      "title": "Lottery advance-fee scam",
+      "synthetic": true,
+      "expected": {
+        "min_band": "low",
+        "max_band": "medium",
+        "must_include": [
+          "CONTENT_PRIZE_SCAM",
+          "CONTENT_SENSITIVE_INFO_REQUEST"
+        ]
+      }
+    },
+    {
+      "file": "20-payroll-archive.eml",
+      "title": "Payroll archive with credential language",
+      "synthetic": true,
+      "expected": {
+        "min_band": "low",
+        "max_band": "high",
+        "must_include": [
+          "ATT_ARCHIVE",
+          "CONTENT_CREDENTIAL_HARVESTING"
+        ]
+      }
+    }
+  ]
+}

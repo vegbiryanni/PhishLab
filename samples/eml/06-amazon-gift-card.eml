@@ -1,0 +1,18 @@
+From: Amazon Rewards <rewards@amazon-promo.example>
+To: staff@phishlab.example
+Subject: Claim your $500 Amazon gift card today
+Date: Tue, 01 Dec 2026 14:35:00 +0000
+Message-ID: <synthetic-05@phishlab.invalid>
+MIME-Version: 1.0
+Received: from mail.amazon-promo.example (mail.amazon-promo.example
+ [198.51.100.60]) by mx.phishlab.invalid with ESMTPS id synth-198-51-100-60;
+ Tue, 01 Dec 2026 09:00:00 +0000
+Received-SPF: fail client-ip=203.0.113.14;
+ envelope-from=rewards@amazon-promo.example; helo=smtp.invalid
+Authentication-Results: mx.phishlab.invalid; dkim=none; spf=fail; dmarc=none
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Congratulations! You have been selected to receive a $500 Amazon gift card. C=
+laim your prize now at https://amazon-promo.example/claim?token=3Dabc123 befo=
+re it expires today.

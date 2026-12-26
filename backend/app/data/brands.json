@@ -1,0 +1,85 @@
+{
+  "description": "Configurable brand reference list. A match is an indicator requiring review, never proof of malicious intent. Update this file to add or remove brands and their legitimate domains.",
+  "brands": [
+    {
+      "name": "Microsoft",
+      "tokens": ["microsoft", "microsoftonline", "microsoft365", "office365", "outlook", "hotmail", "azure"],
+      "official_domains": ["microsoft.com", "microsoftonline.com", "office.com", "office365.com", "outlook.com", "live.com", "microsoftstore.com", "xbox.com", "azure.com", "microsoft.us"]
+    },
+    {
+      "name": "PayPal",
+      "tokens": ["paypal", "paypalme"],
+      "official_domains": ["paypal.com", "paypal.me", "paypalobjects.com", "paypal.co.uk", "paypal.de", "paypal.fr"]
+    },
+    {
+      "name": "Amazon",
+      "tokens": ["amazon", "amazonprime", "amazonpay"],
+      "official_domains": ["amazon.com", "amazon.co.uk", "amazon.de", "amazon.fr", "amazon.it", "amazon.es", "amazon.ca", "amazon.co.jp", "amazon.in", "amazon.com.au", "amazon.com.br", "amazon.nl", "amazon.se", "amazon.pl", "amazon.sg", "amazon.ae", "amazon.sa", "amazon.com.mx", "amazon.com.tr", "amazonaws.com", "amazon.dev", "aboutamazon.com"]
+    },
+    {
+      "name": "Apple",
+      "tokens": ["apple", "icloud", "appleid", "applepay", "itunes"],
+      "official_domains": ["apple.com", "icloud.com", "apple.co", "applepay.com", "appleid.apple.com", "itunes.com"]
+    },
+    {
+      "name": "Google",
+      "tokens": ["google", "gmail", "googlemail", "googledrive", "googleworkspace", "googleaccount"],
+      "official_domains": ["google.com", "google.co.uk", "google.de", "google.fr", "google.ca", "google.com.au", "google.co.in", "google.co.jp", "google.es", "google.it", "google.nl", "google.com.br", "google.com.mx", "gmail.com", "googlemail.com", "googleusercontent.com", "googleapis.com", "youtube.com"]
+    },
+    {
+      "name": "Netflix",
+      "tokens": ["netflix"],
+      "official_domains": ["netflix.com", "netflix.net"]
+    },
+    {
+      "name": "DHL",
+      "tokens": ["dhl"],
+      "official_domains": ["dhl.com", "dhl.de", "dhl.co.uk", "dhl.fr", "dhl.nl", "dhl.ie", "dhl.ca", "dhl.com.au"]
+    },
+    {
+      "name": "FedEx",
+      "tokens": ["fedex"],
+      "official_domains": ["fedex.com", "fedex.co.uk", "fedex.ca", "fedex.com.au"]
+    },
+    {
+      "name": "DocuSign",
+      "tokens": ["docusign"],
+      "official_domains": ["docusign.com", "docusign.net"]
+    },
+    {
+      "name": "LinkedIn",
+      "tokens": ["linkedin"],
+      "official_domains": ["linkedin.com", "lnkd.in"]
+    },
+    {
+      "name": "Adobe",
+      "tokens": ["adobe", "adobesign", "adobelogin"],
+      "official_domains": ["adobe.com", "adobelogin.com", "adobesign.com", "echosign.com"]
+    },
+    {
+      "name": "Chase",
+      "tokens": ["chase", "jpmorganchase"],
+      "official_domains": ["chase.com", "jpmorganchase.com", "chase.co.uk"]
+    },
+    {
+      "name": "Dropbox",
+      "tokens": ["dropbox"],
+      "official_domains": ["dropbox.com", "dropboxusercontent.com"]
+    },
+    {
+      "name": "GitHub",
+      "tokens": ["github"],
+      "official_domains": ["github.com", "githubusercontent.com", "github.io"]
+    },
+    {
+      "name": "Bank of America",
+      "tokens": ["bankofamerica", "bofa"],
+      "official_domains": ["bankofamerica.com", "bofa.com"]
+    },
+    {
+      "name": "Wells Fargo",
+      "tokens": ["wellsfargo"],
+      "official_domains": ["wellsfargo.com"]
+    }
+  ]
+}

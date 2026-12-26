@@ -1,0 +1,18 @@
+From: International Lottery <claims@lottery-winner.example>
+To: winner@phishlab.example
+Subject: You have won $1,000,000 - claim your prize
+Date: Tue, 01 Dec 2026 12:13:00 +0000
+Message-ID: <synthetic-19@phishlab.invalid>
+MIME-Version: 1.0
+Received: from smtp.lottery-winner.example (smtp.lottery-winner.example
+ [198.51.100.170]) by mx.phishlab.invalid with ESMTPS id synth-198-51-100-170;
+ Tue, 01 Dec 2026 09:00:00 +0000
+Received-SPF: none client-ip=203.0.113.14;
+ envelope-from=claims@lottery-winner.example; helo=smtp.invalid
+Authentication-Results: mx.phishlab.invalid; dkim=none; spf=none; dmarc=none
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Congratulations! Your email address was selected in our international lottery=
+. To claim your prize, send your full name, address and bank account details =
+to claims@lottery-winner.example.

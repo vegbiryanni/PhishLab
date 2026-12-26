@@ -1,0 +1,16 @@
+* text=auto
+
+# Shell scripts and container configuration must use LF so they run inside
+# Linux containers even when the repository is checked out on Windows.
+*.sh text eol=lf
+Dockerfile text eol=lf
+backend/Dockerfile text eol=lf
+frontend/Dockerfile text eol=lf
+frontend/nginx.conf text eol=lf
+docker-compose.yml text eol=lf
+
+*.eml binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.ico binary

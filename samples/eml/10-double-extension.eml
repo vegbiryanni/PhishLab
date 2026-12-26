@@ -1,0 +1,33 @@
+From: Accounts <accounts@invoice-portal.example>
+To: accounts@phishlab.example
+Subject: Overdue invoice copy attached
+Date: Tue, 01 Dec 2026 10:03:00 +0000
+Message-ID: <synthetic-09@phishlab.invalid>
+MIME-Version: 1.0
+Received: from smtp.invoice-portal.example (smtp.invoice-portal.example
+ [198.51.100.95]) by mx.phishlab.invalid with ESMTPS id synth-198-51-100-95;
+ Tue, 01 Dec 2026 09:00:00 +0000
+Received-SPF: fail client-ip=203.0.113.14;
+ envelope-from=accounts@invoice-portal.example; helo=smtp.invalid
+Authentication-Results: mx.phishlab.invalid; dkim=none; spf=fail; dmarc=fail
+Reply-To: accounts@invoice-portal.example
+Content-Type: multipart/mixed; boundary="===============3578890323716022322=="
+
+--===============3578890323716022322==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Please see the attached invoice copy. Open it to view the outstanding balance.
+
+--===============3578890323716022322==
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="invoice_copy.pdf.exe"
+MIME-Version: 1.0
+
+TVqQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQ
+kJCQkJCQkFRoaXMgaXMgYW4gaW5lcnQgc3ludGhldGljIHBsYWNlaG9sZGVyOyBub3RoaW5nIGlz
+IGV4ZWN1dGVkLg0KAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAA==
+
+--===============3578890323716022322==--

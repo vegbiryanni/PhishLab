@@ -1,0 +1,19 @@
+From: Managing Director <md@acme-holdings.example>
+To: controller@phishlab.example
+Subject: Confidential wire transfer today
+Date: Tue, 01 Dec 2026 16:45:00 +0000
+Message-ID: <synthetic-15@phishlab.invalid>
+MIME-Version: 1.0
+Received: from smtp.acme-holdings.example (smtp.acme-holdings.example
+ [198.51.100.150]) by mx.phishlab.invalid with ESMTPS id synth-198-51-100-150;
+ Tue, 01 Dec 2026 09:00:00 +0000
+Received-SPF: pass client-ip=203.0.113.14;
+ envelope-from=md@acme-holdings.example; helo=smtp.invalid
+Authentication-Results: mx.phishlab.invalid; dkim=none; spf=pass; dmarc=fail
+Reply-To: md.private@acme-exec.example
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+I need you to process an urgent wire transfer today for a confidential acquis=
+ition. Do not discuss this with anyone else in the office. Send the payment c=
+onfirmation to me directly and keep this confidential.

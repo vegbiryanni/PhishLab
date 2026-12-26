@@ -1,0 +1,24 @@
+From: CEO Office <ceo.office@corp-finance.example>
+To: hr@phishlab.example
+Subject: Urgent: update payroll direct deposit details
+Date: Tue, 01 Dec 2026 11:14:00 +0000
+Message-ID: <synthetic-02@phishlab.invalid>
+MIME-Version: 1.0
+Received: from smtp.corp-finance.example (smtp.corp-finance.example
+ [203.0.113.30]) by mx.phishlab.invalid with ESMTPS id synth-203-0-113-30;
+ Tue, 01 Dec 2026 09:00:00 +0000
+Received-SPF: pass client-ip=203.0.113.14;
+ envelope-from=bounce@corp-finance.example; helo=smtp.invalid
+Authentication-Results: mx.phishlab.invalid; dkim=none; spf=pass; dmarc=fail
+Reply-To: payroll.ops@secure-mailbox.example
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hi,
+
+I am in a meeting and need this handled urgently. Please update the direct de=
+posit and payroll details for the account below before the end of day. Keep t=
+his confidential and do not discuss it with anyone else until it is completed=
+. Wire transfer instructions will follow.
+
+Sent from my phone

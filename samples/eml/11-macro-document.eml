@@ -1,0 +1,32 @@
+From: HR Benefits <benefits@hr-portal.example>
+To: employee@phishlab.example
+Subject: Open enrollment bonus schedule (macro document)
+Date: Tue, 01 Dec 2026 11:10:00 +0000
+Message-ID: <synthetic-10@phishlab.invalid>
+MIME-Version: 1.0
+Received: from smtp.hr-portal.example (smtp.hr-portal.example
+ [198.51.100.101]) by mx.phishlab.invalid with ESMTPS id synth-198-51-100-101;
+ Tue, 01 Dec 2026 09:00:00 +0000
+Received-SPF: pass client-ip=203.0.113.14;
+ envelope-from=benefits@hr-portal.example; helo=smtp.invalid
+Authentication-Results: mx.phishlab.invalid; dkim=none; spf=pass; dmarc=fail
+Content-Type: multipart/mixed; boundary="===============5291365829602663964=="
+
+--===============5291365829602663964==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Attached is the bonus schedule. Please enable macros to display the table cor=
+rectly.
+
+--===============5291365829602663964==
+Content-Type: application/vnd.ms-word.document.macroEnabled.12
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="bonus_schedule.docm"
+MIME-Version: 1.0
+
+UEsDBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAW0NvbnRlbnRfVHlwZXNdLnhtbCBzeW50aGV0
+aWMgdmJhUHJvamVjdC5iaW4gcGxhY2Vob2xkZXIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAA==
+
+--===============5291365829602663964==--
