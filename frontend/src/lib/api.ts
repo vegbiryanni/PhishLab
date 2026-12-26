@@ -130,7 +130,7 @@ function filenameFromDisposition(header: string | null, fallback: string): strin
   return plain ? plain[1] : fallback;
 }
 
-export async function downloadFile(path: string, fallbackName = 'phishlab-download'): Promise<void> {
+export async function downloadFile(path: string, fallbackName = 'phishlab-download', expected?: unknown): Promise<string> {
   let response: Response;
   try {
     response = await fetch(`${API_BASE}${path.startsWith('/') ? path : `/${path}`}`, {
@@ -143,6 +143,19 @@ export async function downloadFile(path: string, fallbackName = 'phishlab-downlo
   }
   if (!response.ok) throw await toApiError(response);
   const blob = await response.blob();
+  let status = 'SHA-256 verification unavailable: no valid checksum recorded.';
+  if (typeof expected === 'string' && /^[0-9a-f]{64}$/i.test(expected)) {
+    if (globalThis.crypto?.subtle) {
+      const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+      const actual = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,'0')).join('');
+      if (actual !== expected.toLowerCase()) {
+        throw new Error('SHA-256 mismatch. Download blocked. Check the report with an administrator.');
+      }
+      status = 'SHA-256 verified against the stored checksum.';
+    } else {
+      status = 'SHA-256 verification unavailable in this browser context.';
+    }
+  }
   const filename = filenameFromDisposition(response.headers.get('content-disposition'), fallbackName);
   const objectUrl = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
@@ -152,6 +165,7 @@ export async function downloadFile(path: string, fallbackName = 'phishlab-downlo
   anchor.click();
   anchor.remove();
   URL.revokeObjectURL(objectUrl);
+  return status;
 }
 
 export const api = {

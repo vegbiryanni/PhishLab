@@ -48,6 +48,7 @@ export function SearchPage() {
   const [input, setInput] = useState(q);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [integrity,setIntegrity] = useState('');
 
   useEffect(() => {
     setInput(q);
@@ -71,11 +72,15 @@ export function SearchPage() {
   async function handleDownload(reportId: string, reportType: string, investigationNumber: string | null) {
     setDownloadingId(reportId);
     setDownloadError(null);
+    setIntegrity('');
     try {
-      await downloadFile(
+      const {metadata}=await api.get<{metadata:{sha256?:string}}>(`/reports/${reportId}`);
+      const result=await downloadFile(
         `/reports/${reportId}/download`,
         `phishlab-${investigationNumber ?? 'report'}-${reportType}.${reportType === 'stix' ? 'json' : reportType}`,
+        metadata?.sha256,
       );
+      setIntegrity(`${investigationNumber ?? 'Report'} · ${reportType.toUpperCase()}: ${result}`);
       void queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
     } catch (error) {
       setDownloadError(errorMessage(error));
@@ -141,6 +146,7 @@ export function SearchPage() {
           <>
             <Notice tone="slate">{data.note}</Notice>
             {downloadError ? <ErrorAlert title="Download failed" message={downloadError} /> : null}
+            {integrity && <Notice tone="sky"><span role="status">{integrity}</span></Notice>}
 
             {nonEmpty.length === 0 ? (
               <Card>

@@ -25,6 +25,7 @@ function renderLogin(auth: AuthContextValue, initialEntry = '/login') {
       <MemoryRouter initialEntries={[initialEntry]}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/analysis" element={<div>Email upload</div>} />
           <Route path="/" element={<div>Security overview home</div>} />
           <Route path="/investigations" element={<div>Investigations home</div>} />
         </Routes>
@@ -67,7 +68,16 @@ describe('LoginPage', () => {
     expect(screen.queryByText('Security overview home')).not.toBeInTheDocument();
   });
 
-  it('navigates to the dashboard after a successful sign in', async () => {
+  it('opens upload first when the authenticated user can analyze email', async () => {
+    const user = userEvent.setup();
+    renderLogin(makeAuth({login:vi.fn().mockResolvedValue({permissions:{upload_email:true}})}));
+    await user.type(screen.getByLabelText(/^username$/i), 'analyst');
+    await user.type(screen.getByLabelText(/^password$/i), 'sample');
+    await user.click(screen.getByRole('button', {name:/^sign in$/i}));
+    expect(await screen.findByText('Email upload')).toBeVisible();
+  });
+
+  it('navigates to the dashboard after a successful sign in without upload access', async () => {
     const user = userEvent.setup();
     const login = vi.fn().mockResolvedValue(undefined);
     const auth = makeAuth({ login });

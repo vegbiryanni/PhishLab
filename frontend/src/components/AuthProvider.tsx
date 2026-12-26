@@ -37,6 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const profile = await api.get<Me>('/auth/me');
     setMe(profile);
     setLoading(false);
+    return profile;
   }, []);
 
   const logout = useCallback(async () => {

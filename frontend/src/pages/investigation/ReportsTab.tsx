@@ -33,7 +33,7 @@ import { Panel, PanelHeader } from './investigation-ui';
 const FORMATS: Array<{ value: 'pdf' | 'json' | 'csv' | 'stix'; label: string; description: string; icon: React.ReactNode }> = [
   { value: 'pdf', label: 'PDF', description: 'Executive summary and findings dossier for sharing.', icon: <FileText className="h-4 w-4" aria-hidden="true" /> },
   { value: 'json', label: 'JSON', description: 'Structured machine-readable analysis export.', icon: <FileJson className="h-4 w-4" aria-hidden="true" /> },
-  { value: 'csv', label: 'CSV', description: 'Findings and indicators table for spreadsheets.', icon: <FileSpreadsheet className="h-4 w-4" aria-hidden="true" /> },
+  { value: 'csv', label: 'CSV', description: 'Indicator table for spreadsheets.', icon: <FileSpreadsheet className="h-4 w-4" aria-hidden="true" /> },
   { value: 'stix', label: 'STIX 2.1', description: 'Indicators and observed data for threat-intel tooling.', icon: <ShieldCheck className="h-4 w-4" aria-hidden="true" /> },
 ];
 
@@ -93,11 +93,12 @@ export function ReportsTab() {
     setDownloadError(null);
     setDownloadNotice(null);
     try {
-      await downloadFile(
+      const integrity = await downloadFile(
         `/reports/${report.id}/download`,
         `phishlab-${report.investigation_number ?? 'report'}-${report.report_type}.${report.report_type === 'stix' ? 'json' : report.report_type}`,
+        report.metadata?.sha256,
       );
-      setDownloadNotice(`Download started for the ${report.report_type.toUpperCase()} report${report.investigation_number ? ` (${report.investigation_number})` : ''}.`);
+      setDownloadNotice(`Download started for the ${report.report_type.toUpperCase()} report${report.investigation_number ? ` (${report.investigation_number})` : ''}. ${integrity ?? ''}`.trim());
       void queryClient.invalidateQueries({ queryKey: ['investigation-timeline', investigationId] });
     } catch (error) {
       setDownloadError(errorMessage(error));
@@ -222,7 +223,7 @@ export function ReportsTab() {
       {deleteMutation.isError ? <ErrorAlert title="Delete failed" message={errorMessage(deleteMutation.error)} /> : null}
 
       <section aria-label="Generated reports">
-        <h2 className="mb-2 text-sm font-semibold text-fg">Generated reports ({reports.length})</h2>
+        <h2 className="mb-2 text-sm font-semibold text-fg">Generated reports ({reports.length}{query.data && query.data.total>reports.length ? ` of ${query.data.total}` : ''})</h2>
         {reports.length ? (
           <div className="space-y-3">
             {reports.map((report) => {

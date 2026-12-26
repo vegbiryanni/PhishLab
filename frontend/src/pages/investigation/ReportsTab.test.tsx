@@ -178,6 +178,7 @@ describe('Reports tab', () => {
     expect(downloadFileMock).toHaveBeenCalledWith(
       '/reports/report-1/download',
       'phishlab-PHL-2026-000004-pdf.pdf',
+      undefined,
     );
     expect(screen.getByText('Requesting PDF report from the API and preparing the download…')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Download/ })).toBeDisabled();

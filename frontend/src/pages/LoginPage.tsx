@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, type To } from 'react-router-dom';
 import { Eye, EyeOff, FileSearch, LockKeyhole, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../lib/auth-context';
 import { errorMessage } from '../lib/api';
@@ -8,7 +8,7 @@ import { ThemeToggle } from '../components/ThemeToggle';
 import { Button, ErrorAlert, Input, Label } from '../components/ui';
 
 interface LocationState {
-  from?: { pathname?: string };
+  from?: { pathname?: string; search?: string; hash?: string };
 }
 
 const PRINCIPLES = [
@@ -31,7 +31,7 @@ const PRINCIPLES = [
 
 export function LoginPage() {
   const { me, loading, login } = useAuth();
-  const navigate = useNavigate();
+  const [signedInDestination, setSignedInDestination] = useState<To>();
   const location = useLocation();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -39,8 +39,10 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const from = (location.state as LocationState | null)?.from?.pathname ?? '/';
+  const origin = (location.state as LocationState | null)?.from;
+  const from = origin?.pathname ?? '/';
 
+  if (signedInDestination) return <Navigate to={signedInDestination} replace />;
   if (!loading && me && !submitting) {
     return <Navigate to={from === '/login' ? '/' : from} replace />;
   }
@@ -54,8 +56,11 @@ export function LoginPage() {
     setSubmitting(true);
     setError(null);
     try {
-      await login(username.trim(), password);
-      navigate(from === '/login' ? '/' : from, { replace: true });
+      const profile = await login(username.trim(), password);
+      const landing = profile?.role === 'admin' || profile?.permissions.upload_email ? '/analysis' : '/';
+      const destination = from === '/' || from === '/login' ? landing :
+        { pathname: from, search: origin?.search, hash: origin?.hash };
+      setSignedInDestination(destination);
     } catch (err) {
       setError(errorMessage(err));
     } finally {

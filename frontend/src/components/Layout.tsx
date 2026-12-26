@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import {
@@ -118,13 +118,13 @@ function SidebarContent({
 
   return (
     <div className="flex h-full flex-col bg-sidebar">
-      <div className="flex h-topbar shrink-0 items-center gap-2.5 border-b border-line px-4">
+      <Link to="/" aria-label="PhishLab home" onClick={onNavigate} className="flex h-topbar shrink-0 items-center gap-2.5 border-b border-line px-4 hover:bg-panel-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent">
         <BrandMark className="h-8 w-8" />
         <div className="min-w-0 leading-tight">
           <p className="truncate text-sm font-semibold tracking-tight text-fg">PhishLab</p>
           <p className="truncate text-2xs font-medium uppercase tracking-label text-fg-muted">Email Threat Lab</p>
         </div>
-      </div>
+      </Link>
 
       <nav aria-label="Primary" className="flex-1 overflow-y-auto px-2.5 py-3">
         {groups.map((group, index) => (
@@ -163,7 +163,7 @@ function SidebarContent({
   );
 }
 
-const MIGRATED_ROUTES = new Set(['/', '/investigations', '/analysis', '/intelligence', '/iocs', '/campaigns']);
+const MIGRATED_ROUTES = new Set(['/', '/investigations', '/analysis', '/intelligence', '/iocs', '/campaigns', '/reports']);
 const MIGRATED_INVESTIGATION_WORKSPACE = /^\/investigations\/[^/]+(?:\/[^/]+)?$/;
 const MIGRATED_DETAIL = /^\/(?:iocs|campaigns)\/[^/]+$/;
 
@@ -357,7 +357,7 @@ export function Layout() {
               light palette; remove this scope as each page is redesigned.
               Migrated routes (overview, email analysis, investigation queue,
               the investigation detail workspace with its tabs, Threat
-              Intelligence, IOC Explorer, indicator detail and campaigns) use the semantic
+              Intelligence, IOC Explorer, indicator detail, campaigns and reports) use the semantic
               tokens in both themes. */}
           <PortalScope
             className={cn(

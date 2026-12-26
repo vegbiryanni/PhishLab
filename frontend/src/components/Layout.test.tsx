@@ -247,6 +247,7 @@ describe('Layout phased theme scope', () => {
     '/iocs/abc-123',
     '/campaigns',
     '/campaigns/abc-123',
+    '/reports',
   ])(
     'uses the migrated semantic theme scope on %s',
     (path) => {
@@ -256,7 +257,7 @@ describe('Layout phased theme scope', () => {
     },
   );
 
-  it.each(['/campaigns-other', '/reports', '/investigations-other'])(
+  it.each(['/campaigns-other', '/reports-other', '/investigations-other'])(
     'keeps the legacy light scope for the not-yet-migrated route %s',
     (path) => {
       const { container, unmount } = renderLayout(makeAuth('admin', ALL_PERMISSIONS), path);
@@ -267,6 +268,10 @@ describe('Layout phased theme scope', () => {
 });
 
 describe('Layout shell actions', () => {
+  it('links the brand to the home dashboard', () => {
+    renderLayout(makeAuth('analyst', ANALYST_PERMISSIONS), '/analysis');
+    expect(screen.getByRole('link', {name:'PhishLab home'})).toHaveAttribute('href','/');
+  });
   it('toggles and persists the theme from the top bar', async () => {
     const user = userEvent.setup();
     renderLayout(makeAuth('analyst', ANALYST_PERMISSIONS), '/');
