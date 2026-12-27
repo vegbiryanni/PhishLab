@@ -265,7 +265,7 @@ export function DashboardPage() {
             <div
               role="status"
               aria-label="Analysis job attention"
-              className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-control border border-medium/30 bg-medium/10 px-3.5 py-2.5 text-xs text-fg"
+              className="flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-control border border-line bg-panel-raised px-3.5 py-2.5 text-xs text-fg"
             >
               <span className="inline-flex items-center gap-1.5 font-semibold text-medium">
                 <Activity className="h-3.5 w-3.5" aria-hidden="true" /> Analysis jobs:
@@ -322,13 +322,13 @@ export function DashboardPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
                       to={priorityLink('critical')}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-critical/35 bg-critical/10 px-2.5 py-1 text-xs font-semibold text-critical transition-colors duration-fast hover:bg-critical/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel-raised px-2.5 py-1 text-xs font-semibold text-critical transition-colors duration-fast hover:bg-panel-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       {criticalTotal} critical
                     </Link>
                     <Link
                       to={priorityLink('high')}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-high/35 bg-high/10 px-2.5 py-1 text-xs font-semibold text-high transition-colors duration-fast hover:bg-high/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel-raised px-2.5 py-1 text-xs font-semibold text-high transition-colors duration-fast hover:bg-panel-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       {highTotal} high
                     </Link>
@@ -587,8 +587,7 @@ export function DashboardPage() {
                                 name="Total uploads"
                                 stroke="rgb(var(--pl-accent))"
                                 strokeWidth={2}
-                                fill="rgb(var(--pl-accent))"
-                                fillOpacity={0.12}
+                                fill="none"
                               />
                               <Area
                                 type="monotone"
@@ -596,8 +595,7 @@ export function DashboardPage() {
                                 name="High risk"
                                 stroke="rgb(var(--pl-high))"
                                 strokeWidth={2}
-                                fill="rgb(var(--pl-high))"
-                                fillOpacity={0.1}
+                                fill="none"
                               />
                               <Area
                                 type="monotone"
@@ -605,8 +603,7 @@ export function DashboardPage() {
                                 name="Critical"
                                 stroke="rgb(var(--pl-critical))"
                                 strokeWidth={2}
-                                fill="rgb(var(--pl-critical))"
-                                fillOpacity={0.08}
+                                fill="none"
                               />
                             </AreaChart>
                           </ResponsiveContainer>

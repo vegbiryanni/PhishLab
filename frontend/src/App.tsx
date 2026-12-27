@@ -94,7 +94,7 @@ function RequireAuth({ children }: { children: ReactNode }) {
 function AccessDenied({ message, permission }: { message: string; permission?: string }) {
   return (
     <div className="mx-auto max-w-lg py-14 text-center">
-      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-panel border border-medium/30 bg-medium/10 text-medium">
+      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-panel border border-line bg-panel-raised text-medium">
         <ShieldAlert className="h-7 w-7" aria-hidden="true" />
       </span>
       <p className="mt-4 text-2xs font-semibold uppercase tracking-label text-medium">Access restricted</p>

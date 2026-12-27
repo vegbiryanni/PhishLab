@@ -34,7 +34,7 @@ const RESULT_LIMIT = 15;
 
 function GroupCount({ shown, total }: { shown: number; total: number }) {
   return (
-    <span className="text-[11px] font-normal text-slate-400">
+    <span className="text-[11px] font-normal text-fg-muted">
       {shown}
       {total > shown ? ` of ${total}` : ''} {total === 1 ? 'match' : 'matches'}
     </span>
@@ -114,7 +114,7 @@ export function SearchPage() {
                   Search term
                 </label>
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-muted" aria-hidden="true" />
                   <Input
                     id="search-page-input"
                     value={input}
@@ -129,7 +129,7 @@ export function SearchPage() {
                 <Search className="h-4 w-4" aria-hidden="true" /> Search
               </Button>
             </form>
-            <p className="mt-2 text-[11px] text-slate-500">
+            <p className="mt-2 text-[11px] text-fg-muted">
               Enter at least two characters. Search matches stored metadata, indicator display values, note text and report metadata — it does
               not search raw email bodies or attachment contents.
             </p>
@@ -151,9 +151,9 @@ export function SearchPage() {
             {nonEmpty.length === 0 ? (
               <Card>
                 <CardContent className="py-12 text-center">
-                  <Search className="mx-auto h-6 w-6 text-slate-300" aria-hidden="true" />
-                  <p className="mt-2 text-sm font-semibold text-slate-700">No matches for “{data.query}”</p>
-                  <p className="mx-auto mt-1 max-w-lg text-xs leading-relaxed text-slate-500">
+                  <Search className="mx-auto h-6 w-6 text-fg-muted" aria-hidden="true" />
+                  <p className="mt-2 text-sm font-semibold text-fg-secondary">No matches for “{data.query}”</p>
+                  <p className="mx-auto mt-1 max-w-lg text-xs leading-relaxed text-fg-muted">
                     Try a shorter term, a domain or sender address, or an indicator value. Some result categories are only visible to
                     analysts and administrators.
                   </p>
@@ -165,21 +165,21 @@ export function SearchPage() {
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
-                        <FileSearch className="h-4 w-4 text-slate-500" aria-hidden="true" /> Investigations{' '}
+                        <FileSearch className="h-4 w-4 text-fg-muted" aria-hidden="true" /> Investigations{' '}
                         <GroupCount shown={groups.investigations.items.length} total={groups.investigations.total} />
                       </CardTitle>
                     </CardHeader>
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-line">
                       {groups.investigations.items.map((inv) => (
                         <Link
                           key={inv.id}
                           to={`/investigations/${inv.id}`}
-                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 transition hover:bg-slate-50"
+                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 transition hover:bg-panel-hover"
                         >
                           <div className="min-w-0">
-                            <p className="text-xs font-semibold text-sky-700">{inv.investigation_number}</p>
-                            <p className="mt-0.5 truncate text-xs text-slate-800">{inv.email_subject || '(no subject)'}</p>
-                            <p className="mt-0.5 truncate font-mono text-[11px] text-slate-400">{inv.sender || '—'}</p>
+                            <p className="text-xs font-semibold text-accent">{inv.investigation_number}</p>
+                            <p className="mt-0.5 truncate text-xs text-fg">{inv.email_subject || '(no subject)'}</p>
+                            <p className="mt-0.5 truncate font-mono text-[11px] text-fg-muted">{inv.sender || '—'}</p>
                           </div>
                           <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                             <RiskScoreBadge score={inv.risk_score} severity={inv.severity} />
@@ -196,20 +196,20 @@ export function SearchPage() {
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
-                        <Fingerprint className="h-4 w-4 text-slate-500" aria-hidden="true" /> Indicators{' '}
+                        <Fingerprint className="h-4 w-4 text-fg-muted" aria-hidden="true" /> Indicators{' '}
                         <GroupCount shown={groups.indicators.items.length} total={groups.indicators.total} />
                       </CardTitle>
                     </CardHeader>
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-line">
                       {groups.indicators.items.map((indicator) => (
                         <Link
                           key={indicator.id}
                           to={`/iocs/${indicator.id}`}
-                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 transition hover:bg-slate-50"
+                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 transition hover:bg-panel-hover"
                         >
                           <div className="min-w-0">
-                            <p className="break-all font-mono text-[11px] text-slate-800">{indicator.indicator_value}</p>
-                            <p className="mt-0.5 text-[11px] text-slate-500">
+                            <p className="break-all font-mono text-[11px] text-fg">{indicator.indicator_value}</p>
+                            <p className="mt-0.5 text-[11px] text-fg-muted">
                               {titleCase(indicator.indicator_type)} · {indicator.occurrences} linked investigation
                               {indicator.occurrences === 1 ? '' : 's'}
                             </p>
@@ -231,24 +231,24 @@ export function SearchPage() {
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
-                        <Network className="h-4 w-4 text-slate-500" aria-hidden="true" /> Campaigns{' '}
+                        <Network className="h-4 w-4 text-fg-muted" aria-hidden="true" /> Campaigns{' '}
                         <GroupCount shown={groups.campaigns.items.length} total={groups.campaigns.total} />
                       </CardTitle>
                     </CardHeader>
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-line">
                       {groups.campaigns.items.map((campaign) => (
                         <Link
                           key={campaign.id}
                           to={`/campaigns/${campaign.id}`}
-                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 transition hover:bg-slate-50"
+                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 transition hover:bg-panel-hover"
                         >
                           <div className="min-w-0">
-                            <p className="text-xs font-semibold text-slate-900">
-                              <span className="mr-1.5 font-mono text-[11px] text-sky-700">{campaign.campaign_number}</span>
+                            <p className="text-xs font-semibold text-fg">
+                              <span className="mr-1.5 font-mono text-[11px] text-accent">{campaign.campaign_number}</span>
                               {campaign.campaign_name}
                             </p>
                             {campaign.description ? (
-                              <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500">{campaign.description}</p>
+                              <p className="mt-0.5 line-clamp-1 text-[11px] text-fg-muted">{campaign.description}</p>
                             ) : null}
                           </div>
                           <div className="flex shrink-0 flex-wrap items-center gap-1.5">
@@ -266,25 +266,25 @@ export function SearchPage() {
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
-                        <StickyNote className="h-4 w-4 text-slate-500" aria-hidden="true" /> Analyst notes{' '}
+                        <StickyNote className="h-4 w-4 text-fg-muted" aria-hidden="true" /> Analyst notes{' '}
                         <GroupCount shown={groups.notes.items.length} total={groups.notes.total} />
                       </CardTitle>
                     </CardHeader>
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-line">
                       {groups.notes.items.map((note) => (
                         <Link
                           key={note.id}
                           to={`/investigations/${note.investigation_id}/notes`}
-                          className="block px-4 py-2.5 transition hover:bg-slate-50"
+                          className="block px-4 py-2.5 transition hover:bg-panel-hover"
                         >
-                          <p className="text-[11px] font-semibold text-sky-700">
+                          <p className="text-[11px] font-semibold text-accent">
                             {note.investigation_number ?? 'Investigation'}
-                            <span className="ml-1.5 font-normal text-slate-400">
+                            <span className="ml-1.5 font-normal text-fg-muted">
                               · {note.email_subject || '(no subject)'}
                             </span>
                           </p>
-                          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-700">{note.excerpt}</p>
-                          <p className="mt-1 text-[11px] text-slate-400">
+                          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-fg-secondary">{note.excerpt}</p>
+                          <p className="mt-1 text-[11px] text-fg-muted">
                             {note.author ?? 'unknown author'} · {formatDate(note.created_at)}
                           </p>
                         </Link>
@@ -297,24 +297,24 @@ export function SearchPage() {
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
-                        <Paperclip className="h-4 w-4 text-slate-500" aria-hidden="true" /> Attachments{' '}
+                        <Paperclip className="h-4 w-4 text-fg-muted" aria-hidden="true" /> Attachments{' '}
                         <GroupCount shown={groups.attachments.items.length} total={groups.attachments.total} />
                       </CardTitle>
                     </CardHeader>
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-line">
                       {groups.attachments.items.map((attachment) => (
                         <Link
                           key={attachment.id}
                           to={`/investigations/${attachment.investigation_id}/attachments`}
-                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 transition hover:bg-slate-50"
+                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 transition hover:bg-panel-hover"
                         >
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-semibold text-slate-800">{attachment.filename}</p>
-                            <p className="mt-0.5 text-[11px] text-slate-500">
+                            <p className="truncate text-xs font-semibold text-fg">{attachment.filename}</p>
+                            <p className="mt-0.5 text-[11px] text-fg-muted">
                               {attachment.investigation_number ?? 'Investigation'} · {titleCase(humanize(attachment.detected_file_type))} ·{' '}
                               {formatBytes(attachment.file_size)}
                             </p>
-                            <p className="mt-0.5 break-all font-mono text-[10px] text-slate-400">sha256 {attachment.sha256}</p>
+                            <p className="mt-0.5 break-all font-mono text-[10px] text-fg-muted">sha256 {attachment.sha256}</p>
                           </div>
                           <SeverityBadge severity={attachment.risk_level} />
                         </Link>
@@ -327,19 +327,19 @@ export function SearchPage() {
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
-                        <FileText className="h-4 w-4 text-slate-500" aria-hidden="true" /> Reports{' '}
+                        <FileText className="h-4 w-4 text-fg-muted" aria-hidden="true" /> Reports{' '}
                         <GroupCount shown={groups.reports.items.length} total={groups.reports.total} />
                       </CardTitle>
                     </CardHeader>
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-line">
                       {groups.reports.items.map((report) => (
                         <div key={report.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
                           <div className="min-w-0">
-                            <p className="text-xs font-semibold text-slate-800">
+                            <p className="text-xs font-semibold text-fg">
                               <Badge tone="sky" className="mr-1.5">{report.report_type.toUpperCase()}</Badge>
                               {report.investigation_number ?? 'Investigation'}
                             </p>
-                            <p className="mt-0.5 text-[11px] text-slate-500">{formatDate(report.created_at)}</p>
+                            <p className="mt-0.5 text-[11px] text-fg-muted">{formatDate(report.created_at)}</p>
                           </div>
                           <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                             <Link
@@ -368,20 +368,20 @@ export function SearchPage() {
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
-                        <Users className="h-4 w-4 text-slate-500" aria-hidden="true" /> Users{' '}
+                        <Users className="h-4 w-4 text-fg-muted" aria-hidden="true" /> Users{' '}
                         <GroupCount shown={groups.users.items.length} total={groups.users.total} />
                       </CardTitle>
                     </CardHeader>
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-line">
                       {groups.users.items.map((user) => (
                         <Link
                           key={user.id}
                           to="/users"
-                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 transition hover:bg-slate-50"
+                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 transition hover:bg-panel-hover"
                         >
                           <div className="min-w-0">
-                            <p className="text-xs font-semibold text-slate-800">{user.username}</p>
-                            <p className="mt-0.5 truncate text-[11px] text-slate-500">{user.email}</p>
+                            <p className="text-xs font-semibold text-fg">{user.username}</p>
+                            <p className="mt-0.5 truncate text-[11px] text-fg-muted">{user.email}</p>
                           </div>
                           <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                             <Badge tone={user.role === 'admin' ? 'violet' : user.role === 'analyst' ? 'sky' : 'slate'}>
@@ -396,7 +396,7 @@ export function SearchPage() {
                 ) : null}
 
                 {data.total > Object.values(groups ?? {}).reduce((sum, group) => sum + group.items.length, 0) ? (
-                  <p className="text-center text-[11px] text-slate-400">
+                  <p className="text-center text-[11px] text-fg-muted">
                     Showing up to {RESULT_LIMIT} results per category. Refine your search term to narrow results.
                   </p>
                 ) : null}

@@ -26,74 +26,66 @@
 @layer base {
   /* ---------------------------------------------------------------------- */
   /* Tokens: primitive → semantic → component                               */
-  /* Theme scopes: :root[data-theme='light'] and .theme-legacy-light share   */
-  /* the light semantic palette so un-migrated pages stay legible during the */
-  /* phased redesign.                                                       */
   /* ---------------------------------------------------------------------- */
   :root {
-    /* Primitives — dark surfaces (near-black navy) */
-    --pl-ink-975: 8 12 20;
-    --pl-ink-950: 10 16 26;
-    --pl-ink-925: 14 21 34;
-    --pl-ink-900: 19 28 44;
-    --pl-ink-875: 18 27 43;
-    --pl-ink-850: 24 36 58;
-    --pl-ink-800: 11 16 25;
-    --pl-ink-775: 17 24 38;
+    /* Opaque graphite surfaces. Reserve hue for controls and evidence. */
+    --pl-ink-975: 16 17 19;
+    --pl-ink-950: 21 22 25;
+    --pl-ink-925: 26 27 30;
+    --pl-ink-900: 33 34 38;
+    --pl-ink-875: 31 32 35;
+    --pl-ink-850: 40 41 45;
+    --pl-ink-800: 19 20 22;
+    --pl-ink-775: 29 30 33;
 
     /* Primitives — dark lines & controls */
-    --pl-slate-750: 31 43 63;
-    --pl-slate-700: 47 63 89;
-    --pl-control-dark: 78 100 132;
-    --pl-control-dark-hover: 100 126 163;
+    --pl-slate-750: 45 47 52;
+    --pl-slate-700: 65 67 73;
+    --pl-control-dark: 108 111 118;
+    --pl-control-dark-hover: 145 148 155;
 
     /* Primitives — dark text */
-    --pl-fog-50: 232 238 248;
-    --pl-fog-200: 182 195 214;
-    --pl-fog-400: 138 154 176;
+    --pl-fog-50: 242 243 245;
+    --pl-fog-200: 201 203 209;
+    --pl-fog-400: 161 165 174;
 
     /* Primitives — signal & risk hues (dark) */
-    --pl-cyan-400: 56 189 248;
-    --pl-cyan-300: 125 211 252;
-    --pl-cyan-975: 6 18 31;
-    --pl-rose-400: 251 113 133;
-    --pl-rose-500: 244 63 94;
-    --pl-rose-600: 225 29 72;
-    --pl-rose-700: 190 18 60;
-    --pl-orange-400: 251 146 60;
-    --pl-amber-400: 251 191 36;
-    --pl-emerald-400: 52 211 153;
-    --pl-slate-400: 148 163 184;
-    --pl-violet-400: 167 139 250;
+    --pl-blue-400: 105 164 249;
+    --pl-blue-300: 142 187 252;
+    --pl-rose-400: 255 124 119;
+    --pl-rose-600: 197 47 47;
+    --pl-rose-700: 175 38 38;
+    --pl-orange-400: 244 155 93;
+    --pl-amber-400: 225 183 85;
+    --pl-emerald-400: 110 196 148;
 
     /* Primitives — light surfaces & ink */
     --pl-paper-0: 255 255 255;
-    --pl-paper-50: 248 250 252;
-    --pl-paper-100: 241 245 249;
-    --pl-paper-200: 226 232 240;
-    --pl-paper-300: 203 213 225;
-    --pl-paper-500: 100 116 139;
-    --pl-paper-600: 71 85 105;
-    --pl-paper-700: 51 65 85;
-    --pl-paper-900: 15 23 42;
+    --pl-paper-50: 246 247 248;
+    --pl-paper-100: 240 241 243;
+    --pl-paper-200: 223 225 229;
+    --pl-paper-300: 195 198 204;
+    --pl-paper-500: 96 101 112;
+    --pl-paper-600: 82 85 94;
+    --pl-paper-700: 61 64 71;
+    --pl-paper-900: 24 25 28;
 
     /* Primitives — light accents */
-    --pl-sky-700l: 3 105 161;
-    --pl-sky-800l: 7 89 133;
-    --pl-rose-700l: 190 18 60;
-    --pl-rose-800l: 159 18 57;
-    --pl-orange-800l: 176 58 11;
+    --pl-blue-700: 20 95 190;
+    --pl-blue-800: 16 76 156;
+    --pl-rose-700l: 180 37 37;
+    --pl-rose-800l: 149 27 27;
+    --pl-orange-800l: 161 65 11;
     --pl-yellow-800l: 133 77 14;
     --pl-emerald-700l: 4 120 87;
-    --pl-violet-700l: 109 40 217;
-    --pl-control-light: 125 143 166;
-    --pl-control-light-hover: 100 116 139;
+    --pl-control-light: 130 133 140;
+    --pl-control-light-hover: 88 91 99;
 
     /* Fixed surfaces (both themes) */
-    --pl-scrim: 2 6 12;
-    --pl-code-bg: 2 6 23;
-    --pl-code-fg: 226 232 240;
-    --pl-code-border: 30 41 59;
+    --pl-scrim: 0 0 0;
+    --pl-code-bg: 14 15 17;
+    --pl-code-fg: 231 232 234;
+    --pl-code-border: 54 56 60;
 
     /* Semantic — dark theme (default) */
     --pl-bg-canvas: var(--pl-ink-975);
@@ -112,17 +104,17 @@
     --pl-fg: var(--pl-fog-50);
     --pl-fg-secondary: var(--pl-fog-200);
     --pl-fg-muted: var(--pl-fog-400);
-    --pl-accent: var(--pl-cyan-400);
-    --pl-accent-hover: var(--pl-cyan-300);
-    --pl-accent-fg: var(--pl-cyan-975);
+    --pl-accent: var(--pl-blue-400);
+    --pl-accent-hover: var(--pl-blue-300);
+    --pl-accent-fg: var(--pl-ink-975);
     --pl-critical: var(--pl-rose-400);
     --pl-high: var(--pl-orange-400);
     --pl-medium: var(--pl-amber-400);
-    --pl-low: var(--pl-cyan-400);
-    --pl-info: var(--pl-slate-400);
+    --pl-low: var(--pl-fog-200);
+    --pl-info: var(--pl-fog-400);
     --pl-success: var(--pl-emerald-400);
     --pl-warning: var(--pl-amber-400);
-    --pl-campaign: var(--pl-violet-400);
+    --pl-campaign: var(--pl-fog-200);
     --pl-danger: var(--pl-rose-700);
     --pl-danger-hover: var(--pl-rose-600);
     --pl-danger-fg: 255 255 255;
@@ -133,7 +125,7 @@
     --pl-field-border: var(--pl-border-control);
     --pl-field-border-hover: var(--pl-border-control-hover);
     --pl-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%238a9ab0'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
-    --pl-shadow-panel: 0 1px 2px 0 rgb(0 0 0 / 0.32), 0 1px 3px 0 rgb(0 0 0 / 0.22);
+    --pl-shadow-panel: 0 0 transparent;
     --pl-shadow-overlay: 0 24px 64px -16px rgb(0 0 0 / 0.72), 0 8px 24px -12px rgb(0 0 0 / 0.55);
     --pl-shadow-drawer: 0 24px 48px -12px rgb(0 0 0 / 0.65);
 
@@ -151,13 +143,11 @@
     --pl-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Light theme and the transitional scope used by not-yet-redesigned pages. */
-  :root[data-theme='light'],
-  .theme-legacy-light {
+  :root[data-theme='light'] {
     --pl-bg-canvas: var(--pl-paper-50);
     --pl-bg-panel: var(--pl-paper-0);
-    --pl-bg-panel-raised: var(--pl-paper-50);
-    --pl-bg-panel-hover: var(--pl-paper-100);
+    --pl-bg-panel-raised: var(--pl-paper-100);
+    --pl-bg-panel-hover: 233 235 238;
     --pl-bg-inset: var(--pl-paper-50);
     --pl-bg-overlay: var(--pl-paper-0);
     --pl-shell-sidebar: var(--pl-paper-0);
@@ -169,17 +159,17 @@
     --pl-fg: var(--pl-paper-900);
     --pl-fg-secondary: var(--pl-paper-700);
     --pl-fg-muted: var(--pl-paper-500);
-    --pl-accent: var(--pl-sky-700l);
-    --pl-accent-hover: var(--pl-sky-800l);
+    --pl-accent: var(--pl-blue-700);
+    --pl-accent-hover: var(--pl-blue-800);
     --pl-accent-fg: var(--pl-paper-0);
     --pl-critical: var(--pl-rose-700l);
     --pl-high: var(--pl-orange-800l);
     --pl-medium: var(--pl-yellow-800l);
-    --pl-low: var(--pl-sky-700l);
+    --pl-low: var(--pl-paper-700);
     --pl-info: var(--pl-paper-600);
     --pl-success: var(--pl-emerald-700l);
     --pl-warning: var(--pl-yellow-800l);
-    --pl-campaign: var(--pl-violet-700l);
+    --pl-campaign: var(--pl-paper-700);
     --pl-danger: var(--pl-rose-700l);
     --pl-danger-hover: var(--pl-rose-800l);
     --pl-field-bg: var(--pl-paper-0);
@@ -187,9 +177,8 @@
     --pl-field-border: var(--pl-control-light);
     --pl-field-border-hover: var(--pl-control-light-hover);
     --pl-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2364748b'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
-    --pl-shadow-panel: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.06);
-    --pl-shadow-overlay: 0 24px 48px -12px rgb(15 23 42 / 0.22), 0 8px 16px -8px rgb(15 23 42 / 0.12);
-    --pl-shadow-drawer: 0 24px 48px -12px rgb(15 23 42 / 0.28);
+    --pl-shadow-overlay: 0 16px 36px -12px rgb(0 0 0 / 0.2);
+    --pl-shadow-drawer: 0 16px 36px -12px rgb(0 0 0 / 0.22);
   }
 
   html,
@@ -213,12 +202,6 @@
     font-family: var(--pl-font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  .theme-legacy-light {
-    color-scheme: light;
-    background-color: rgb(var(--pl-bg-canvas));
-    color: rgb(var(--pl-fg));
   }
 
   ::selection {
@@ -281,7 +264,8 @@
   .field-input:focus,
   .field-select:focus {
     border-color: rgb(var(--pl-accent));
-    box-shadow: 0 0 0 3px rgb(var(--pl-accent) / 0.22);
+    outline: 2px solid rgb(var(--pl-accent));
+    outline-offset: 2px;
   }
 
   .field-input:disabled,

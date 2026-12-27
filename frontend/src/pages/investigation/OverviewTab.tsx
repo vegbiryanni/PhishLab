@@ -70,7 +70,7 @@ function KeyFinding({ finding, investigationId, rank }: { finding: Finding; inve
 
       <div className="mt-2.5 space-y-2">
         {finding.evidence ? (
-          <blockquote className="break-words rounded-control border-l-2 border-accent bg-accent/10 px-3 py-2 text-xs leading-relaxed text-fg-secondary">
+          <blockquote className="break-words rounded-control border-l-2 border-accent bg-panel-hover px-3 py-2 text-xs leading-relaxed text-fg-secondary">
             <span className="mb-0.5 block text-2xs font-semibold uppercase tracking-label text-fg-muted">Evidence</span>
             {finding.evidence}
           </blockquote>
@@ -278,7 +278,7 @@ export function OverviewTab() {
                     {data.campaign.campaign_number} · confidence {formatPercent(data.campaign.confidence)} · severity {titleCase(data.campaign.severity)}
                   </p>
                   {data.campaign.correlation_reason ? (
-                    <p className="mt-2 rounded-control border border-line bg-inset px-2.5 py-2 text-xs leading-relaxed text-fg-secondary">
+                    <p className="mt-2 break-words rounded-control border border-line bg-inset px-2.5 py-2 text-xs leading-relaxed text-fg-secondary">
                       {data.campaign.correlation_reason}
                     </p>
                   ) : null}
@@ -340,7 +340,7 @@ export function OverviewTab() {
                     <p>Created {formatDate(data.latest_job.created_at)}</p>
                     {data.latest_job.completed_at ? <p>Completed {formatDate(data.latest_job.completed_at)}</p> : null}
                     {data.latest_job.error ? (
-                      <p className="mt-1 break-words rounded-control border border-critical/30 bg-critical/10 px-2 py-1 text-critical">{data.latest_job.error}</p>
+                      <p className="mt-1 break-words rounded-control border border-line bg-panel-raised px-2 py-1 text-critical">{data.latest_job.error}</p>
                     ) : null}
                   </div>
                 </div>
@@ -420,7 +420,7 @@ export function OverviewTab() {
           {MODULE_LABELS.map((module) => {
             const summary = modules[module.key] ?? {};
             return (
-              <div key={module.key} className="rounded-control border border-line bg-inset/60 p-3">
+              <div key={module.key} className="rounded-control border border-line bg-inset p-3">
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-xs font-semibold text-fg">{module.label}</p>
                   {module.tab ? (

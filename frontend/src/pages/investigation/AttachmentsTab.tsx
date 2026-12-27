@@ -144,7 +144,7 @@ function AttachmentCard({ attachment }: { attachment: AttachmentAnalysisItem }) 
         ) : null}
 
         {hasArchiveInfo ? (
-          <details className="group rounded-control border border-line bg-inset/60">
+          <details className="group rounded-control border border-line bg-inset">
             <summary className="cursor-pointer select-none px-3 py-2 text-2xs font-medium text-fg-secondary transition-colors duration-fast hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent">
               Archive inspection metadata
               {typeof attachment.archive_entries === 'number' ? ` (${attachment.archive_entries} entries)` : ''}

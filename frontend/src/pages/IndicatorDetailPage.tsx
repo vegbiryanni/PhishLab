@@ -109,7 +109,7 @@ function ProviderResultCard({ row }: { row: TiResult }) {
             {summary || (statusOk ? 'No summary returned by the provider.' : 'No provider summary was stored for this result.')}
           </p>
           {errorText ? (
-            <p className="mt-1.5 break-words rounded-control border border-critical/30 bg-critical/10 px-2.5 py-2 text-xs leading-relaxed text-critical">
+            <p className="mt-1.5 break-words rounded-control border border-line bg-panel-raised px-2.5 py-2 text-xs leading-relaxed text-critical">
               <span className="font-semibold">Provider error: </span>
               {errorText}
             </p>
@@ -341,7 +341,7 @@ export function IndicatorDetailPage() {
             {isAdmin ? (
               <Button
                 variant="ghost"
-                className={linked ? 'text-fg-muted' : 'text-critical hover:bg-critical/10 hover:text-critical'}
+                className={linked ? 'text-fg-muted' : 'text-critical hover:bg-panel-hover hover:text-critical'}
                 disabled={linked}
                 title={linked ? 'Unlink this indicator from its investigations before deleting it.' : undefined}
                 aria-describedby={linked ? 'indicator-linked-note' : undefined}

@@ -34,47 +34,46 @@ import {
   verdictNote,
 } from '../lib/intel';
 
-/* Badges and charts use semantic tokens so they stay legible in both themes and
-   inside the legacy light scope used by not-yet-migrated pages. */
+/* Keep the surface neutral; the label and dot carry the severity. */
 const SEVERITY_BADGE_TOKENS: Record<Severity, string> = {
-  critical: 'border-critical/35 bg-critical/10 text-critical',
-  high: 'border-high/35 bg-high/10 text-high',
-  medium: 'border-medium/35 bg-medium/10 text-medium',
-  low: 'border-low/35 bg-low/10 text-low',
+  critical: 'border-line bg-panel-raised text-critical',
+  high: 'border-line bg-panel-raised text-high',
+  medium: 'border-line bg-panel-raised text-medium',
+  low: 'border-line bg-panel-raised text-low',
   informational: 'border-line bg-panel-raised text-fg-secondary',
   unknown: 'border-line bg-inset text-fg-muted',
 };
 
 const STATUS_BADGE_TOKENS: Record<string, string> = {
-  new: 'border-accent/35 bg-accent/10 text-accent',
-  triage: 'border-campaign/35 bg-campaign/10 text-campaign',
-  investigating: 'border-campaign/35 bg-campaign/10 text-campaign',
-  resolved: 'border-success/35 bg-success/10 text-success',
+  new: 'border-line bg-panel-raised text-accent',
+  triage: 'border-line bg-panel-raised text-fg-secondary',
+  investigating: 'border-line bg-panel-raised text-fg-secondary',
+  resolved: 'border-line bg-panel-raised text-success',
   false_positive: 'border-line bg-panel-raised text-fg-secondary',
   closed: 'border-line bg-panel-raised text-fg-secondary',
-  completed: 'border-success/35 bg-success/10 text-success',
-  completed_with_warnings: 'border-medium/35 bg-medium/10 text-medium',
+  completed: 'border-line bg-panel-raised text-success',
+  completed_with_warnings: 'border-line bg-panel-raised text-medium',
   queued: 'border-line bg-panel-raised text-fg-secondary',
-  processing: 'border-accent/35 bg-accent/10 text-accent',
-  failed: 'border-critical/35 bg-critical/10 text-critical',
-  potential: 'border-medium/35 bg-medium/10 text-medium',
-  confirmed: 'border-critical/35 bg-critical/10 text-critical',
-  monitoring: 'border-accent/35 bg-accent/10 text-accent',
-  enriched: 'border-success/35 bg-success/10 text-success',
+  processing: 'border-line bg-panel-raised text-fg-secondary',
+  failed: 'border-line bg-panel-raised text-critical',
+  potential: 'border-line bg-panel-raised text-fg-secondary',
+  confirmed: 'border-line bg-panel-raised text-critical',
+  monitoring: 'border-line bg-panel-raised text-fg-secondary',
+  enriched: 'border-line bg-panel-raised text-success',
   not_enriched: 'border-line bg-panel-raised text-fg-secondary',
-  error: 'border-critical/35 bg-critical/10 text-critical',
-  success: 'border-success/35 bg-success/10 text-success',
-  malicious: 'border-critical/35 bg-critical/10 text-critical',
-  suspicious: 'border-medium/35 bg-medium/10 text-medium',
+  error: 'border-line bg-panel-raised text-critical',
+  success: 'border-line bg-panel-raised text-success',
+  malicious: 'border-line bg-panel-raised text-critical',
+  suspicious: 'border-line bg-panel-raised text-medium',
   clean: 'border-line bg-panel-raised text-fg-secondary',
   unknown: 'border-line bg-panel-raised text-fg-secondary',
-  healthy: 'border-success/35 bg-success/10 text-success',
+  healthy: 'border-line bg-panel-raised text-success',
   not_configured: 'border-line bg-panel-raised text-fg-secondary',
-  rate_limited: 'border-medium/35 bg-medium/10 text-medium',
-  low: 'border-low/35 bg-low/10 text-low',
-  medium: 'border-medium/35 bg-medium/10 text-medium',
-  high: 'border-high/35 bg-high/10 text-high',
-  critical: 'border-critical/35 bg-critical/10 text-critical',
+  rate_limited: 'border-line bg-panel-raised text-medium',
+  low: 'border-line bg-panel-raised text-low',
+  medium: 'border-line bg-panel-raised text-medium',
+  high: 'border-line bg-panel-raised text-high',
+  critical: 'border-line bg-panel-raised text-critical',
 };
 
 export function SeverityBadge({
@@ -150,7 +149,7 @@ export function StatCard({
 }) {
   const tones: Record<string, string> = {
     slate: 'text-fg-muted',
-    sky: 'text-accent',
+    sky: 'text-fg-secondary',
     rose: 'text-critical',
     orange: 'text-high',
     amber: 'text-medium',
@@ -168,7 +167,7 @@ export function StatCard({
         {icon ? (
           <span
             className={cn(
-              'flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-line bg-panel-raised',
+              'flex h-8 w-8 shrink-0 items-center justify-center',
               tones[tone],
             )}
           >
@@ -233,7 +232,7 @@ export function FindingsPanel({
           </div>
           <div className="space-y-3 px-4 py-3">
             {finding.evidence ? (
-              <blockquote className="rounded-md border-l-2 border-accent bg-accent/10 px-3 py-2 text-xs leading-relaxed text-fg-secondary break-words">
+              <blockquote className="rounded-md border-l-2 border-accent bg-panel-hover px-3 py-2 text-xs leading-relaxed text-fg-secondary break-words">
                 {finding.evidence}
               </blockquote>
             ) : null}

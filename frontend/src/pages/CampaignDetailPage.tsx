@@ -331,7 +331,7 @@ export function CampaignDetailPage() {
             key={key}
             to={`?view=${key}`}
             aria-current={current === key ? 'page' : undefined}
-            className="inline-flex items-center gap-2 rounded-control px-3 py-2 text-xs font-medium text-fg-secondary hover:bg-panel-hover focus-visible:ring-2 focus-visible:ring-accent aria-[current=page]:bg-accent/10 aria-[current=page]:text-accent"
+            className="inline-flex items-center gap-2 rounded-control px-3 py-2 text-xs font-medium text-fg-secondary hover:bg-panel-hover focus-visible:ring-2 focus-visible:ring-accent aria-[current=page]:bg-panel-hover aria-[current=page]:text-accent"
           >
             <Icon size={15} />
             {label}

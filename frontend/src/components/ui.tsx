@@ -35,9 +35,7 @@ function usePortalContainer(): HTMLElement | null {
 
 /**
  * Provides a portal host inside the wrapped element so dialogs, menus and
- * tooltips opened from it inherit that element's design tokens. Pages that
- * have not been migrated yet use this with `.theme-legacy-light` to stay
- * light while the application defaults to the dark theme.
+ * tooltips opened from it inherit that element's design tokens.
  */
 export function PortalScope({ className, children }: { className?: string; children: ReactNode }) {
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
@@ -59,7 +57,7 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline' | 
 type ButtonSize = 'sm' | 'md' | 'icon';
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-accent-fg hover:bg-accent-hover',
+  primary: 'bg-accent text-accent-fg enabled:hover:bg-accent-hover disabled:bg-panel-hover disabled:text-fg-muted',
   secondary: 'border border-line-strong bg-panel-raised text-fg hover:border-control-hover hover:bg-panel-hover',
   outline: 'border border-control bg-panel text-fg-secondary hover:border-control-hover hover:bg-panel-hover hover:text-fg',
   ghost: 'text-fg-secondary hover:bg-panel-hover hover:text-fg',
@@ -88,7 +86,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type={props.type ?? 'button'}
       className={cn(
-        'inline-flex shrink-0 items-center rounded-control font-medium transition-colors duration-fast disabled:cursor-not-allowed disabled:opacity-50',
+        'inline-flex shrink-0 items-center rounded-control font-medium transition-colors duration-fast disabled:cursor-not-allowed',
+        variant !== 'primary' && 'disabled:opacity-50',
         FOCUS_RING,
         BUTTON_VARIANTS[variant],
         BUTTON_SIZES[size],
@@ -142,7 +141,7 @@ export function PageHeader({
   return (
     <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0">
-        {eyebrow ? <p className="mb-1 text-xs font-semibold uppercase tracking-label text-accent">{eyebrow}</p> : null}
+        {eyebrow ? <p className="mb-1 text-xs font-semibold uppercase tracking-label text-fg-muted">{eyebrow}</p> : null}
         <h1 className="text-xl font-semibold tracking-tight text-fg sm:text-2xl">{title}</h1>
         {description ? <div className="mt-1 max-w-3xl text-sm text-fg-muted">{description}</div> : null}
       </div>
@@ -186,13 +185,13 @@ export function Badge({
 }) {
   const tones: Record<string, string> = {
     slate: 'border-line bg-panel-raised text-fg-secondary',
-    sky: 'border-accent/30 bg-accent/10 text-accent',
-    emerald: 'border-success/30 bg-success/10 text-success',
-    amber: 'border-medium/30 bg-medium/10 text-medium',
-    rose: 'border-critical/30 bg-critical/10 text-critical',
-    orange: 'border-high/30 bg-high/10 text-high',
-    indigo: 'border-campaign/30 bg-campaign/10 text-campaign',
-    violet: 'border-campaign/30 bg-campaign/10 text-campaign',
+    sky: 'border-line bg-panel-raised text-fg-secondary',
+    emerald: 'border-line bg-panel-raised text-success',
+    amber: 'border-line bg-panel-raised text-medium',
+    rose: 'border-line bg-panel-raised text-critical',
+    orange: 'border-line bg-panel-raised text-high',
+    indigo: 'border-line bg-panel-raised text-fg-secondary',
+    violet: 'border-line bg-panel-raised text-fg-secondary',
   };
   return (
     <span
@@ -237,7 +236,7 @@ export function ErrorAlert({
     <div
       role="alert"
       className={cn(
-        'flex items-start gap-3 rounded-control border border-critical/30 bg-critical/10 px-3.5 py-3 text-sm',
+        'flex items-start gap-3 rounded-control border border-line border-l-critical bg-inset px-3.5 py-3 text-sm',
         className,
       )}
     >
@@ -290,10 +289,10 @@ export function Notice({
   className?: string;
 }) {
   const tones = {
-    sky: 'border-accent/30 bg-accent/10 text-fg',
-    amber: 'border-medium/30 bg-medium/10 text-fg',
+    sky: 'border-line bg-inset text-fg',
+    amber: 'border-line border-l-medium bg-inset text-fg',
     slate: 'border-line bg-panel-raised text-fg-secondary',
-    rose: 'border-critical/30 bg-critical/10 text-fg',
+    rose: 'border-line border-l-critical bg-inset text-fg',
   };
   return <div className={cn('rounded-control border px-3.5 py-2.5 text-xs leading-relaxed', tones[tone], className)}>{children}</div>;
 }
@@ -524,7 +523,7 @@ export function DropdownMenuItem({
       className={cn(
         'flex cursor-pointer select-none items-center gap-2 rounded-md px-2.5 py-1.5 text-sm outline-none transition-colors duration-fast data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         tone === 'danger'
-          ? 'text-critical focus:bg-critical/10 focus:text-critical'
+          ? 'text-critical focus:bg-panel-hover focus:text-critical'
           : 'text-fg-secondary focus:bg-panel-hover focus:text-fg',
         className,
       )}

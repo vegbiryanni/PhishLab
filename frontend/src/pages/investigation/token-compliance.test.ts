@@ -37,14 +37,15 @@ describe('Investigation workspace token and safety compliance', () => {
     expect(violations).toEqual([]);
   });
 
-  it('never opts the investigation workspace into the legacy theme and marks workspace routes for Layout migration', () => {
+  it('keeps the workspace and its surrounding layout on the active theme', () => {
     expect(workspaceSources.map(([file]) => file)).toContain('./InvestigationDetailPage.tsx');
     for (const [file, source] of workspaceSources) {
       expect(source, `${file} references theme-legacy-light`).not.toContain('theme-legacy-light');
     }
 
     const layoutSource = Object.values(layoutModules)[0] ?? '';
-    expect(layoutSource).toContain('MIGRATED_INVESTIGATION_WORKSPACE');
+    expect(layoutSource).toContain('<Outlet');
+    expect(layoutSource).not.toContain('theme-legacy-light');
   });
 
   it('does not inject raw HTML or execute untrusted workspace content', () => {

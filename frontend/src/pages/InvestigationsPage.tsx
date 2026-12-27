@@ -144,7 +144,7 @@ function CompareDialog({
           <div
             className={cn(
               'rounded-control border p-4',
-              data.similarity.qualifies_for_campaign ? 'border-medium/30 bg-medium/10' : 'border-line bg-inset',
+              data.similarity.qualifies_for_campaign ? 'border-line bg-panel-raised' : 'border-line bg-inset',
             )}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -239,7 +239,7 @@ function CampaignChip({ campaign }: { campaign: NonNullable<InvestigationSummary
   return (
     <Link
       to={`/campaigns/${campaign.id}`}
-      className="mt-1 inline-flex min-w-0 max-w-full items-center rounded-full border border-campaign/30 bg-campaign/10 px-1.5 py-0.5 text-2xs font-medium text-campaign transition-colors duration-fast hover:bg-campaign/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="mt-1 inline-flex min-w-0 max-w-full items-center rounded-full border border-line bg-panel-raised px-1.5 py-0.5 text-2xs font-medium text-campaign transition-colors duration-fast hover:bg-panel-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
       <span className="min-w-0 truncate">
         {campaign.campaign_number} · {campaign.campaign_name}
@@ -591,7 +591,7 @@ export function InvestigationsPage() {
                   type="button"
                   aria-label={`Remove ${FILTER_LABELS[key].toLowerCase()} filter ${value}`}
                   onClick={() => patchParams({ [key]: null })}
-                  className="inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 text-2xs font-medium text-accent transition-colors duration-fast hover:bg-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="inline-flex items-center gap-1 rounded-full border border-line bg-panel-raised px-2 py-0.5 text-2xs font-medium text-accent transition-colors duration-fast hover:bg-panel-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   {FILTER_LABELS[key]}: {key === 'q' ? value : key === 'campaign_id' ? value : humanize(value)}
                   <X className="h-3 w-3" aria-hidden="true" />
@@ -727,7 +727,7 @@ export function InvestigationsPage() {
                       key={row.id}
                       className={cn(
                         'transition-colors duration-fast hover:bg-panel-hover focus-within:bg-panel-hover',
-                        row.getIsSelected() && 'bg-accent/10 hover:bg-accent/15',
+                        row.getIsSelected() && 'bg-panel-hover shadow-[inset_3px_0_rgb(var(--pl-accent))]',
                       )}
                     >
                       {row.getVisibleCells().map((cell) => (
@@ -749,7 +749,7 @@ export function InvestigationsPage() {
                 const selected = Boolean(row?.getIsSelected());
                 const selectable = row ? row.getCanSelect() : false;
                 return (
-                  <li key={inv.id} className={cn('p-4', selected && 'bg-accent/10')}>
+                  <li key={inv.id} className={cn('p-4', selected && 'bg-panel-hover shadow-[inset_3px_0_rgb(var(--pl-accent))]')}>
                     <div className="flex items-start gap-3">
                       <Checkbox
                         aria-label={`Select ${inv.investigation_number} for comparison`}

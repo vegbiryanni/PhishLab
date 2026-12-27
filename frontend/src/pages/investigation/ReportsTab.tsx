@@ -137,7 +137,7 @@ export function ReportsTab() {
                     className={cn(
                       'flex cursor-pointer items-start gap-2.5 rounded-control border p-3 transition-colors duration-fast',
                       selected
-                        ? 'border-accent/50 bg-accent/10'
+                        ? 'border-accent bg-panel-raised'
                         : 'border-line bg-panel hover:border-control-hover hover:bg-panel-hover',
                       generateMutation.isPending && 'cursor-not-allowed opacity-70',
                     )}
@@ -184,7 +184,7 @@ export function ReportsTab() {
             {generateMutation.isSuccess ? (
               <div
                 role="status"
-                className="flex items-start gap-2 rounded-control border border-success/30 bg-success/10 px-3.5 py-2.5 text-xs leading-relaxed text-fg"
+                className="flex items-start gap-2 rounded-control border border-line bg-panel-raised px-3.5 py-2.5 text-xs leading-relaxed text-fg"
               >
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
                 <span>
@@ -268,7 +268,7 @@ export function ReportsTab() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="text-critical hover:border-critical/40 hover:bg-critical/10 hover:text-critical"
+                          className="text-critical hover:border-critical/40 hover:bg-panel-hover hover:text-critical"
                           onClick={() => setDeleteTarget(report)}
                           disabled={Boolean(downloadingId) || deleteMutation.isPending}
                         >

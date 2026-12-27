@@ -258,7 +258,7 @@ export function EmailAnalysisPage() {
           <Card className="min-w-0">
             <CardHeader>
               <div className="flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-accent/30 bg-accent/10 text-accent">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-line bg-panel-raised text-fg-secondary">
                   <FileUp className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
@@ -285,11 +285,11 @@ export function EmailAnalysisPage() {
                   onDrop={handleDrop}
                   className={cn(
                     'flex flex-col items-center justify-center rounded-panel border-2 border-dashed px-4 py-8 text-center transition-colors duration-fast',
-                    dragging ? 'border-accent bg-accent/10' : 'border-line-strong bg-inset',
+                    dragging ? 'border-accent bg-panel-hover' : 'border-line-strong bg-inset',
                     (!canUpload || uploadMutation.isPending) && 'pointer-events-none opacity-60',
                   )}
                 >
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-line bg-panel text-accent shadow-panel">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-line bg-panel text-fg-secondary shadow-panel">
                     <UploadCloud className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <p className="mt-3 text-sm font-medium text-fg">Drag and drop an .eml file here</p>
@@ -317,7 +317,7 @@ export function EmailAnalysisPage() {
                 {file ? (
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-line bg-panel-raised px-3.5 py-3">
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-line bg-panel text-accent">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-line bg-panel text-fg-secondary">
                         <UploadCloud className="h-4 w-4" aria-hidden="true" />
                       </span>
                       <div className="min-w-0">
@@ -368,7 +368,7 @@ export function EmailAnalysisPage() {
                 <div
                   role="region"
                   aria-label="Duplicate email detected"
-                  className="mt-4 rounded-control border border-medium/35 bg-medium/10 p-4"
+                  className="mt-4 rounded-control border border-line bg-panel-raised p-4"
                 >
                   <div className="flex items-start gap-2.5">
                     <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-medium" aria-hidden="true" />
@@ -443,7 +443,7 @@ export function EmailAnalysisPage() {
               ) : null}
 
               {uploadResult ? (
-                <div className="mt-4 rounded-control border border-success/35 bg-success/10 p-4">
+                <div className="mt-4 rounded-control border border-line bg-panel-raised p-4">
                   <div className="flex items-start gap-2.5">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
@@ -561,7 +561,7 @@ export function EmailAnalysisPage() {
                   ) : null}
 
                   {statusData?.analysis_error ? (
-                    <p className="mt-3 break-words rounded-control border border-critical/25 bg-critical/10 px-3 py-2 text-xs text-critical">
+                    <p className="mt-3 break-words rounded-control border border-line bg-panel-raised px-3 py-2 text-xs text-critical">
                       {statusData.analysis_error}
                     </p>
                   ) : null}
@@ -599,7 +599,7 @@ export function EmailAnalysisPage() {
           </Card>
 
           <Notice tone="sky" className="flex items-start gap-2">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-fg-secondary" aria-hidden="true" />
             <span>
               <strong className="font-semibold text-fg">What the analysis does:</strong> parses headers, MIME structure,
               URLs, domains, attachment metadata, and content patterns statically. SPF/DKIM/DMARC values are read from
@@ -670,7 +670,7 @@ export function EmailAnalysisPage() {
                       {job.completed_at ? <span>done {formatDate(job.completed_at)}</span> : null}
                     </div>
                     {job.error ? (
-                      <p className="mt-1.5 break-words rounded-control border border-critical/25 bg-critical/10 px-2 py-1 text-2xs text-critical">
+                      <p className="mt-1.5 break-words rounded-control border border-line bg-panel-raised px-2 py-1 text-2xs text-critical">
                         {job.error}
                       </p>
                     ) : null}

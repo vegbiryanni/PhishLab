@@ -235,7 +235,7 @@ describe('Layout global search', () => {
   });
 });
 
-describe('Layout phased theme scope', () => {
+describe('Layout theme consistency', () => {
   it.each([
     '/',
     '/investigations',
@@ -248,6 +248,11 @@ describe('Layout phased theme scope', () => {
     '/campaigns',
     '/campaigns/abc-123',
     '/reports',
+    '/users',
+    '/audit-logs',
+    '/settings',
+    '/profile',
+    '/search',
   ])(
     'uses the migrated semantic theme scope on %s',
     (path) => {
@@ -257,14 +262,6 @@ describe('Layout phased theme scope', () => {
     },
   );
 
-  it.each(['/campaigns-other', '/reports-other', '/investigations-other'])(
-    'keeps the legacy light scope for the not-yet-migrated route %s',
-    (path) => {
-      const { container, unmount } = renderLayout(makeAuth('admin', ALL_PERMISSIONS), path);
-      expect(container.querySelector('.theme-legacy-light')).not.toBeNull();
-      unmount();
-    },
-  );
 });
 
 describe('Layout shell actions', () => {

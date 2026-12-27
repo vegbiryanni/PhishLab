@@ -607,7 +607,7 @@ export function InvestigationDetailPage() {
       <header className="card mb-4 p-4 sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0 flex-1">
-            <p className="text-2xs font-semibold uppercase tracking-label text-accent">Investigation workspace</p>
+            <p className="text-2xs font-semibold uppercase tracking-label text-fg-muted">Investigation workspace</p>
             <h1 className="mt-1 break-words text-lg font-semibold leading-snug tracking-tight text-fg sm:text-xl">
               {investigation.email_subject || '(no subject)'}
             </h1>
@@ -677,7 +677,7 @@ export function InvestigationDetailPage() {
           {investigation.campaign ? (
             <Link
               to={`/campaigns/${investigation.campaign.id}`}
-              className="inline-flex items-center gap-1 rounded-full border border-campaign/30 bg-campaign/10 px-2 py-0.5 font-medium text-campaign transition-colors duration-fast hover:bg-campaign/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campaign focus-visible:ring-offset-2 focus-visible:ring-offset-panel"
+              className="inline-flex items-center gap-1 rounded-full border border-line bg-panel-raised px-2 py-0.5 font-medium text-campaign transition-colors duration-fast hover:bg-panel-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campaign focus-visible:ring-offset-2 focus-visible:ring-offset-panel"
             >
               <Network className="h-3 w-3" aria-hidden="true" /> {investigation.campaign.campaign_number} · {investigation.campaign.campaign_name}
             </Link>
@@ -816,7 +816,7 @@ export function InvestigationDetailPage() {
                 cn(
                   'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 py-2 text-xs font-medium transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-panel',
                   isActive
-                    ? 'bg-accent/10 text-accent ring-1 ring-inset ring-accent/25'
+                    ? 'bg-panel-hover text-accent ring-1 ring-inset ring-line-strong'
                     : 'text-fg-secondary hover:bg-panel-hover hover:text-fg',
                 )
               }

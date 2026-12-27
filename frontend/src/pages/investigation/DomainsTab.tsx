@@ -152,7 +152,7 @@ function DomainRow({ domain }: { domain: DomainItem }) {
                     ? match
                     : String(match.matched_brand ?? match.brand ?? match.name ?? match.label ?? 'brand');
                 return (
-                  <li key={index} className="rounded-control border border-critical/25 bg-critical/10 px-3 py-2">
+                  <li key={index} className="rounded-control border border-line bg-panel-raised px-3 py-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge tone="rose">{brand}</Badge>
                       {typeof match === 'object' && typeof match.confidence === 'number' ? (
@@ -182,7 +182,7 @@ function DomainRow({ domain }: { domain: DomainItem }) {
         )}
 
         {relatedUrls.length ? (
-          <details className="group rounded-control border border-line bg-inset/60">
+          <details className="group rounded-control border border-line bg-inset">
             <summary className="cursor-pointer select-none px-3 py-2 text-2xs font-medium text-fg-secondary transition-colors duration-fast hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent">
               Related URL strings ({relatedUrls.length}) — plain text, never links
             </summary>
@@ -260,7 +260,7 @@ export function DomainsTab() {
             {suspiciousRoots.map((root, index) => (
               <li
                 key={index}
-                className="max-w-full break-all rounded-full border border-critical/30 bg-critical/10 px-2.5 py-1 font-mono text-2xs font-semibold text-critical"
+                className="max-w-full break-all rounded-full border border-line bg-panel-raised px-2.5 py-1 font-mono text-2xs font-semibold text-critical"
               >
                 {typeof root === 'string'
                   ? root

@@ -213,7 +213,7 @@ function UrlCard({ url }: { url: UrlItem }) {
         ) : null}
 
         {hasQueryParams ? (
-          <details className="group rounded-control border border-line bg-inset/60" open={false}>
+          <details className="group rounded-control border border-line bg-inset" open={false}>
             <summary className="cursor-pointer select-none px-3 py-2 text-2xs font-medium text-fg-secondary transition-colors duration-fast hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent">
               Query parameters ({(Array.isArray(queryParams) ? queryParams.length : Object.keys(queryParams).length)} recorded — sensitive values are redacted by the API)
             </summary>
@@ -234,7 +234,7 @@ function UrlCard({ url }: { url: UrlItem }) {
         )}
 
         {anchors.length > 0 ? (
-          <details className="group rounded-control border border-line bg-inset/60">
+          <details className="group rounded-control border border-line bg-inset">
             <summary className="cursor-pointer select-none px-3 py-2 text-2xs font-medium text-fg-secondary transition-colors duration-fast hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent">
               Anchor / link context ({anchors.length})
             </summary>
@@ -255,7 +255,7 @@ function UrlCard({ url }: { url: UrlItem }) {
           </details>
         ) : null}
 
-        <details className="group rounded-control border border-line bg-inset/60">
+        <details className="group rounded-control border border-line bg-inset">
           <summary className="cursor-pointer select-none px-3 py-2 text-2xs font-medium text-fg-secondary transition-colors duration-fast hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent">
             Original and normalized URL strings (plain text)
           </summary>

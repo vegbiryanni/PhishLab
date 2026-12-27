@@ -213,7 +213,7 @@ export function NotesTab() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            className="text-critical hover:bg-critical/10 hover:text-critical"
+                            className="text-critical hover:bg-panel-hover hover:text-critical"
                             onClick={() => setDeleteTarget(note)}
                             disabled={busy}
                           >

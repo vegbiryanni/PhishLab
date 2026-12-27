@@ -64,7 +64,7 @@ function ProtocolCard({ view }: { view: AuthProtocolView }) {
         </div>
 
         {view.evidence ? (
-          <div className="rounded-control border-l-2 border-medium bg-medium/10 px-3 py-2">
+          <div className="rounded-control border-l-2 border-medium bg-panel-hover px-3 py-2">
             <p className="text-2xs font-semibold uppercase tracking-label text-fg-secondary">Header evidence (unverified claim)</p>
             <p className="mt-0.5 break-all font-mono text-2xs leading-relaxed text-fg-secondary">{view.evidence}</p>
           </div>
@@ -190,7 +190,7 @@ export function AuthenticationTab() {
               {signatures.length ? (
                 <div className="space-y-2">
                   {signatures.map((signature, index) => (
-                    <div key={index} className="rounded-control border border-line bg-inset/60 p-3">
+                    <div key={index} className="rounded-control border border-line bg-inset p-3">
                       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                         {Object.entries(signature).map(([key, value]) => (
                           <div key={key} className={typeof value === 'string' && value.length > 40 ? 'col-span-2 min-w-0' : 'min-w-0'}>

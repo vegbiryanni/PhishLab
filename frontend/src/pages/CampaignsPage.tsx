@@ -179,7 +179,7 @@ export function CampaignsPage() {
                   type="button"
                   onClick={() => patchParams({ status: searchParams.get('status') === status ? null : status })}
                   aria-pressed={params.status === status}
-                  className="flex items-center gap-2 rounded-control border border-line px-3 py-2 text-xs text-fg-secondary hover:bg-panel-hover focus-visible:ring-2 focus-visible:ring-accent aria-pressed:border-accent aria-pressed:bg-accent/10 aria-pressed:text-accent"
+                  className="flex items-center gap-2 rounded-control border border-line px-3 py-2 text-xs text-fg-secondary hover:bg-panel-hover focus-visible:ring-2 focus-visible:ring-accent aria-pressed:border-accent aria-pressed:bg-panel-hover aria-pressed:text-accent"
                 >
                   {titleCase(status)} <strong className="tabular-nums">{data.status_counts[status] ?? 0}</strong>
                 </button>

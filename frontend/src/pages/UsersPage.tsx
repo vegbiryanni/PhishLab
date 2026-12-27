@@ -311,9 +311,9 @@ export function UsersPage() {
               <CardContent className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <Badge tone={role.tone}>{role.label}</Badge>
-                  <span className="text-[11px] text-slate-400">{role.value}</span>
+                  <span className="text-[11px] text-fg-muted">{role.value}</span>
                 </div>
-                <p className="text-[11px] leading-relaxed text-slate-500">{role.summary}</p>
+                <p className="text-[11px] leading-relaxed text-fg-muted">{role.summary}</p>
               </CardContent>
             </Card>
           ))}
@@ -322,34 +322,34 @@ export function UsersPage() {
         <div className="grid gap-3 sm:grid-cols-3">
           <Card>
             <CardContent className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-inset text-fg-secondary">
                 <UserCog className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Matching users</p>
-                <p className="text-lg font-semibold tabular-nums text-slate-950">{total}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-fg-muted">Matching users</p>
+                <p className="text-lg font-semibold tabular-nums text-fg">{total}</p>
               </div>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-inset text-success">
                 <UserCheck className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Active (in view)</p>
-                <p className="text-lg font-semibold tabular-nums text-slate-950">{activeCount}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-fg-muted">Active (in view)</p>
+                <p className="text-lg font-semibold tabular-nums text-fg">{activeCount}</p>
               </div>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 text-violet-700">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-inset text-fg-secondary">
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Active administrators (in view)</p>
-                <p className="text-lg font-semibold tabular-nums text-slate-950">{adminCount}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-fg-muted">Active administrators (in view)</p>
+                <p className="text-lg font-semibold tabular-nums text-fg">{adminCount}</p>
               </div>
             </CardContent>
           </Card>
@@ -361,7 +361,7 @@ export function UsersPage() {
               <div className="min-w-[16rem] flex-1">
                 <Label htmlFor="users-search">Search username or email</Label>
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-muted" aria-hidden="true" />
                   <Input
                     id="users-search"
                     value={searchInput}
@@ -425,19 +425,19 @@ export function UsersPage() {
                         <tr key={user.id}>
                           <td>
                             <div className="flex items-center gap-2">
-                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[11px] font-bold uppercase text-white">
+                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-line-strong text-[11px] font-bold uppercase text-fg">
                                 {user.username.slice(0, 1)}
                               </span>
                               <div className="min-w-0">
-                                <p className="truncate text-xs font-semibold text-slate-900">
+                                <p className="truncate text-xs font-semibold text-fg">
                                   {user.username}
                                   {isSelf ? (
-                                    <span className="ml-1.5 rounded-full border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[10px] font-medium text-sky-700">
+                                    <span className="ml-1.5 rounded-full border border-line bg-inset px-1.5 py-0.5 text-[10px] font-medium text-accent">
                                       you
                                     </span>
                                   ) : null}
                                 </p>
-                                <p className="truncate text-[11px] text-slate-500">{user.email}</p>
+                                <p className="truncate text-[11px] text-fg-muted">{user.email}</p>
                               </div>
                             </div>
                           </td>
@@ -449,10 +449,10 @@ export function UsersPage() {
                               {user.is_active ? 'Active' : 'Inactive'}
                             </Badge>
                           </td>
-                          <td className="whitespace-nowrap text-[11px] text-slate-500">
+                          <td className="whitespace-nowrap text-[11px] text-fg-muted">
                             {user.last_login_at ? formatDate(user.last_login_at) : 'Never'}
                           </td>
-                          <td className="whitespace-nowrap text-[11px] text-slate-500">{formatDate(user.created_at, false)}</td>
+                          <td className="whitespace-nowrap text-[11px] text-fg-muted">{formatDate(user.created_at, false)}</td>
                           <td className="text-right">
                             <div className="inline-flex flex-wrap justify-end gap-1.5">
                               <Button size="sm" variant="outline" onClick={() => openEdit(user)}>
@@ -461,7 +461,7 @@ export function UsersPage() {
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="text-rose-600 hover:bg-rose-50"
+                                className="text-critical hover:bg-panel-hover"
                                 disabled={isSelf}
                                 title={isSelf ? 'You cannot delete your own account.' : `Delete ${user.username}`}
                                 onClick={() => {
@@ -479,9 +479,9 @@ export function UsersPage() {
                   ) : (
                     <tr>
                       <td colSpan={6} className="px-4 py-12 text-center">
-                        <UserX className="mx-auto h-6 w-6 text-slate-300" aria-hidden="true" />
-                        <p className="mt-2 text-sm font-medium text-slate-700">No users match these filters</p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <UserX className="mx-auto h-6 w-6 text-fg-muted" aria-hidden="true" />
+                        <p className="mt-2 text-sm font-medium text-fg-secondary">No users match these filters</p>
+                        <p className="mt-1 text-xs text-fg-muted">
                           {hasFilters ? 'Adjust or clear the filters above.' : 'Create the first account with the New user button.'}
                         </p>
                       </td>
@@ -490,7 +490,7 @@ export function UsersPage() {
                 </tbody>
               </table>
             </div>
-            <div className="border-t border-slate-100 px-4 py-2.5 text-[11px] text-slate-500">
+            <div className="border-t border-line px-4 py-2.5 text-[11px] text-fg-muted">
               Roles are enforced by the API on every request. Hiding navigation items in the interface is only a convenience.
             </div>
           </Card>
@@ -530,7 +530,7 @@ export function UsersPage() {
                 maxLength={64}
                 disabled={createMutation.isPending}
               />
-              <p className="mt-1 text-[11px] text-slate-500">3–64 characters: letters, digits, dot, underscore or hyphen.</p>
+              <p className="mt-1 text-[11px] text-fg-muted">3–64 characters: letters, digits, dot, underscore or hyphen.</p>
             </div>
             <div>
               <Label htmlFor="create-email">Email</Label>
@@ -557,7 +557,7 @@ export function UsersPage() {
                 <option key={role.value} value={role.value}>{role.label}</option>
               ))}
             </Select>
-            <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+            <p className="mt-1 text-[11px] leading-relaxed text-fg-muted">
               {ROLES.find((role) => role.value === createForm.role)?.summary}
             </p>
           </div>
@@ -573,7 +573,7 @@ export function UsersPage() {
               maxLength={200}
               disabled={createMutation.isPending}
             />
-            <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{PASSWORD_HINT}</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-fg-muted">{PASSWORD_HINT}</p>
           </div>
           {createError ? (
             <ErrorAlert title={conflictTitle(createError, 'Could not create user')} message={errorMessage(createError)} />
@@ -635,17 +635,17 @@ export function UsersPage() {
                 ))}
               </Select>
               {editIsSelf ? (
-                <p className="mt-1 text-[11px] text-amber-700">You cannot change your own administrator role.</p>
+                <p className="mt-1 text-[11px] text-medium">You cannot change your own administrator role.</p>
               ) : (
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+                <p className="mt-1 text-[11px] leading-relaxed text-fg-muted">
                   {ROLES.find((role) => role.value === editForm.role)?.summary}
                 </p>
               )}
             </div>
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-2.5">
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2.5">
               <div>
-                <p className="text-xs font-semibold text-slate-800">Account active</p>
-                <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+                <p className="text-xs font-semibold text-fg">Account active</p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-fg-muted">
                   {editIsSelf
                     ? 'You cannot deactivate your own account.'
                     : 'Inactive users cannot sign in. Existing sessions are rejected on their next request.'}
@@ -660,7 +660,7 @@ export function UsersPage() {
             </div>
             <div>
               <Label htmlFor="edit-password">
-                Reset password <span className="font-normal normal-case text-slate-400">(optional)</span>
+                Reset password <span className="font-normal normal-case text-fg-muted">(optional)</span>
               </Label>
               <Input
                 id="edit-password"
@@ -672,7 +672,7 @@ export function UsersPage() {
                 maxLength={200}
                 disabled={updateMutation.isPending}
               />
-              <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{PASSWORD_HINT}</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-fg-muted">{PASSWORD_HINT}</p>
             </div>
             {editError ? (
               <ErrorAlert title={conflictTitle(editError, 'Could not update user')} message={errorMessage(editError)} />
@@ -696,7 +696,7 @@ export function UsersPage() {
               {deleteTarget ? `'${deleteTarget.username}'` : 'This user'} will be permanently removed and can no longer sign in. Activity
               history remains in the audit trail.
             </p>
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-fg-muted">
               Users who have authored analyst notes cannot be deleted; deactivate the account instead to preserve attribution.
             </p>
           </>

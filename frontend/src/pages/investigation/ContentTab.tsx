@@ -118,7 +118,7 @@ export function ContentTab() {
                 </div>
                 {rule.explanation ? <p className="mt-2 break-words text-xs leading-relaxed text-fg-secondary">{rule.explanation}</p> : null}
                 {rule.evidence ? (
-                  <blockquote className="mt-2 rounded-control border-l-2 border-medium bg-medium/10 px-3 py-2 text-xs leading-relaxed text-fg-secondary">
+                  <blockquote className="mt-2 rounded-control border-l-2 border-medium bg-panel-hover px-3 py-2 text-xs leading-relaxed text-fg-secondary">
                     <span className="mb-0.5 block text-2xs font-semibold uppercase tracking-label text-fg-muted">Evidence excerpt</span>
                     <span className="break-words whitespace-pre-wrap">{rule.evidence}</span>
                   </blockquote>

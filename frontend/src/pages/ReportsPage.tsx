@@ -25,15 +25,14 @@ import { SeverityBadge } from '../components/shared';
 import { CopyButton } from './investigation/investigation-ui';
 
 const formats = [
-  { key: 'pdf', label: 'PDF', icon: FileText, description: 'Summary and findings', color: 'text-high' },
-  { key: 'json', label: 'JSON', icon: FileJson, description: 'Structured evidence', color: 'text-accent' },
-  { key: 'csv', label: 'CSV', icon: FileSpreadsheet, description: 'Indicator table', color: 'text-success' },
+  { key: 'pdf', label: 'PDF', icon: FileText, description: 'Summary and findings' },
+  { key: 'json', label: 'JSON', icon: FileJson, description: 'Structured evidence' },
+  { key: 'csv', label: 'CSV', icon: FileSpreadsheet, description: 'Indicator table' },
   {
     key: 'stix',
     label: 'STIX 2.1',
     icon: ShieldCheck,
     description: 'Threat intelligence bundle',
-    color: 'text-campaign',
   },
 ];
 const label = (key: string) => formats.find((f) => f.key === key)?.label ?? key.toUpperCase();
@@ -214,7 +213,7 @@ function InvestigationDialog({
                   .map((f) => (
                     <label
                       key={f.key}
-                      className="flex cursor-pointer items-start gap-2 rounded-control border border-line p-3 has-[:checked]:border-accent has-[:checked]:bg-accent/10"
+                      className="flex cursor-pointer items-start gap-2 rounded-control border border-line p-3 has-[:checked]:border-accent has-[:checked]:bg-panel-hover"
                     >
                       <Checkbox
                         checked={selected.includes(f.key)}
@@ -420,16 +419,16 @@ export function ReportsPage() {
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               {formats
                 .filter((f) => data.formats.some((x) => x.format === f.key))
-                .map(({ key, label, icon: Icon, color, description }) => (
+                .map(({ key, label, icon: Icon, description }) => (
                   <button
                     key={key}
                     aria-label={`Filter by ${label}`}
                     aria-pressed={type === key}
                     onClick={() => change('report_type', type === key ? '' : key)}
-                    className="rounded-card border border-line bg-panel p-3 text-left hover:border-control-hover focus-visible:ring-2 focus-visible:ring-accent aria-pressed:border-accent aria-pressed:bg-accent/10 sm:p-4"
+                    className="rounded-card border border-line bg-panel p-3 text-left hover:border-control-hover focus-visible:ring-2 focus-visible:ring-accent aria-pressed:border-accent aria-pressed:bg-panel-hover sm:p-4"
                   >
                     <span className="flex items-center gap-2 text-sm font-semibold text-fg">
-                      <Icon size={18} className={color} />
+                      <Icon size={18} className="text-fg-secondary" />
                       {label}
                       <span className="ml-auto text-lg tabular-nums">{data.type_counts[key] ?? 0}</span>
                     </span>

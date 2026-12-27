@@ -31,11 +31,11 @@ const TIMELINE_ACTIONS: Record<string, { tone: TimelineTone; label: string }> = 
 };
 
 const TIMELINE_TONES: Record<TimelineTone, { dot: string; badge: string }> = {
-  accent: { dot: 'bg-accent', badge: 'border-accent/30 bg-accent/10 text-accent' },
-  success: { dot: 'bg-success', badge: 'border-success/30 bg-success/10 text-success' },
-  critical: { dot: 'bg-critical', badge: 'border-critical/30 bg-critical/10 text-critical' },
-  medium: { dot: 'bg-medium', badge: 'border-medium/30 bg-medium/10 text-medium' },
-  campaign: { dot: 'bg-campaign', badge: 'border-campaign/30 bg-campaign/10 text-campaign' },
+  accent: { dot: 'bg-accent', badge: 'border-line bg-panel-raised text-accent' },
+  success: { dot: 'bg-success', badge: 'border-line bg-panel-raised text-success' },
+  critical: { dot: 'bg-critical', badge: 'border-line bg-panel-raised text-critical' },
+  medium: { dot: 'bg-medium', badge: 'border-line bg-panel-raised text-medium' },
+  campaign: { dot: 'bg-campaign', badge: 'border-line bg-panel-raised text-fg-secondary' },
   muted: { dot: 'bg-fg-muted', badge: 'border-line bg-panel-raised text-fg-secondary' },
 };
 
@@ -107,7 +107,7 @@ export function TimelineTab() {
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-2xs text-fg-muted">
                     {event.user ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent/10 px-1.5 py-0.5 font-medium text-accent">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-line bg-panel-raised px-1.5 py-0.5 font-medium text-accent">
                         <User className="h-3 w-3" aria-hidden="true" /> Analyst: {event.user.username}
                       </span>
                     ) : (

@@ -351,9 +351,9 @@ export function SettingsPage() {
           <CardHeader className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Settings className="h-4 w-4 text-slate-500" aria-hidden="true" /> Runtime settings
+                <Settings className="h-4 w-4 text-fg-muted" aria-hidden="true" /> Runtime settings
               </CardTitle>
-              <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-slate-500">{payload.propagation_note}</p>
+              <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-fg-muted">{payload.propagation_note}</p>
             </div>
             <Badge tone={dirty ? 'amber' : 'slate'}>{dirty ? 'Unsaved changes' : 'Saved'}</Badge>
           </CardHeader>
@@ -367,7 +367,7 @@ export function SettingsPage() {
                   <div key={field}>
                     <Label htmlFor={`setting-${field}`}>
                       {meta.label}
-                      {meta.unit ? <span className="ml-1 font-normal normal-case text-slate-400">({meta.unit})</span> : null}
+                      {meta.unit ? <span className="ml-1 font-normal normal-case text-fg-muted">({meta.unit})</span> : null}
                     </Label>
                     <Input
                       id={`setting-${field}`}
@@ -382,9 +382,9 @@ export function SettingsPage() {
                       aria-invalid={Boolean(error)}
                     />
                     {error ? (
-                      <p className="mt-1 text-[11px] text-rose-600">{error}</p>
+                      <p className="mt-1 text-[11px] text-critical">{error}</p>
                     ) : (
-                      <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+                      <p className="mt-1 text-[11px] leading-relaxed text-fg-muted">
                         {meta.hint}
                         {limit ? ` Allowed range: ${limit.min}–${limit.max}. Default: ${String(payload.defaults[field])}.` : ''}
                       </p>
@@ -394,10 +394,10 @@ export function SettingsPage() {
               })}
             </div>
 
-            <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
+            <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-line bg-inset p-3.5">
               <div className="max-w-2xl">
-                <p className="text-xs font-semibold text-slate-800">Automatic threat-intelligence enrichment</p>
-                <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+                <p className="text-xs font-semibold text-fg">Automatic threat-intelligence enrichment</p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-fg-muted">
                   When enabled, newly extracted eligible indicators are sent to configured external providers after analysis without a
                   per-lookup prompt. Manual lookups always require explicit analyst consent regardless of this setting. Leave off when
                   indicator values must not leave your environment.
@@ -411,15 +411,15 @@ export function SettingsPage() {
                   disabled={saveMutation.isPending}
                   aria-label="Automatic enrichment"
                 />
-                <span className="text-xs font-medium text-slate-700">{form.auto_enrich ? 'Enabled' : 'Disabled'}</span>
+                <span className="text-xs font-medium text-fg-secondary">{form.auto_enrich ? 'Enabled' : 'Disabled'}</span>
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200">
-              <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-100 px-4 py-3">
+            <div className="rounded-lg border border-line">
+              <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line px-4 py-3">
                 <div>
-                  <p className="text-xs font-semibold text-slate-900">Risk rule weights</p>
-                  <p className="mt-0.5 max-w-2xl text-[11px] leading-relaxed text-slate-500">
+                  <p className="text-xs font-semibold text-fg">Risk rule weights</p>
+                  <p className="mt-0.5 max-w-2xl text-[11px] leading-relaxed text-fg-muted">
                     Each rule contributes its configured weight multiplied by finding confidence, subject to category caps and deduplication.
                     {changedWeightCount ? ` ${changedWeightCount} weight${changedWeightCount === 1 ? '' : 's'} changed.` : ''}
                   </p>
@@ -464,14 +464,14 @@ export function SettingsPage() {
                       return (
                         <tr key={rule.rule_id}>
                           <td className="max-w-[22rem]">
-                            <p className="text-xs font-semibold text-slate-800">{rule.label}</p>
-                            <p className="mt-0.5 font-mono text-[10px] text-slate-400">{rule.rule_id}</p>
+                            <p className="text-xs font-semibold text-fg">{rule.label}</p>
+                            <p className="mt-0.5 font-mono text-[10px] text-fg-muted">{rule.rule_id}</p>
                           </td>
                           <td>
                             <Badge tone="slate">{rule.category_label}</Badge>
                           </td>
-                          <td className="whitespace-nowrap text-[11px] text-slate-600">{titleCase(rule.severity)}</td>
-                          <td className="text-xs tabular-nums text-slate-500">{rule.default_weight}</td>
+                          <td className="whitespace-nowrap text-[11px] text-fg-secondary">{titleCase(rule.severity)}</td>
+                          <td className="text-xs tabular-nums text-fg-muted">{rule.default_weight}</td>
                           <td>
                             <Input
                               type="number"
@@ -482,9 +482,9 @@ export function SettingsPage() {
                               onChange={(event) => updateWeight(rule.rule_id, event.target.value)}
                               disabled={saveMutation.isPending}
                               aria-label={`${rule.label} weight`}
-                              className={`h-8 w-24 py-1 text-xs ${changed ? 'border-amber-400 bg-amber-50' : ''}`}
+                              className={`h-8 w-24 py-1 text-xs ${changed ? 'border-medium bg-inset' : ''}`}
                             />
-                            {error ? <p className="mt-1 text-[10px] text-rose-600">{error}</p> : null}
+                            {error ? <p className="mt-1 text-[10px] text-critical">{error}</p> : null}
                           </td>
                         </tr>
                       );
@@ -492,14 +492,14 @@ export function SettingsPage() {
                   </tbody>
                 </table>
               </div>
-              <div className="border-t border-slate-100 px-4 py-2.5 text-[11px] text-slate-500">
+              <div className="border-t border-line px-4 py-2.5 text-[11px] text-fg-muted">
                 Category caps and the dedupe policy are fixed: {payload.catalog.fixed_parameters.category_caps_note}{' '}
                 {payload.catalog.fixed_parameters.dedupe_note}
               </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[11px] text-slate-500">{payload.secrets_note}</p>
+              <p className="text-[11px] text-fg-muted">{payload.secrets_note}</p>
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" onClick={discardChanges} disabled={!dirty || saveMutation.isPending}>
                   Discard changes
@@ -519,9 +519,9 @@ export function SettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Calculator className="h-4 w-4 text-slate-500" aria-hidden="true" /> Maintenance actions
+                <Calculator className="h-4 w-4 text-fg-muted" aria-hidden="true" /> Maintenance actions
               </CardTitle>
-              <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+              <p className="mt-0.5 text-xs leading-relaxed text-fg-muted">
                 Apply scoring changes to stored findings or restore the default runtime configuration. Both actions are written to the audit trail.
               </p>
             </CardHeader>
@@ -547,10 +547,10 @@ export function SettingsPage() {
               {recalcMutation.isError ? (
                 <ErrorAlert title="Risk recalculation failed" message={errorMessage(recalcMutation.error)} />
               ) : null}
-              <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-slate-200 p-3">
+              <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-line p-3">
                 <div className="max-w-md">
-                  <p className="text-xs font-semibold text-slate-800">Recalculate existing risk scores</p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+                  <p className="text-xs font-semibold text-fg">Recalculate existing risk scores</p>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-fg-muted">
                     Re-runs the risk engine over stored findings for every completed investigation using the current weights, cap and
                     unverified-auth factor. Campaign groupings are not rebuilt automatically.
                   </p>
@@ -559,10 +559,10 @@ export function SettingsPage() {
                   <Calculator className="h-4 w-4" aria-hidden="true" /> Recalculate
                 </Button>
               </div>
-              <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-slate-200 p-3">
+              <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-line p-3">
                 <div className="max-w-md">
-                  <p className="text-xs font-semibold text-slate-800">Reprocess pending analyses</p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
+                  <p className="text-xs font-semibold text-fg">Reprocess pending analyses</p>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-fg-muted">
                     Dispatch analysis tasks for investigations left in queued or processing states (requires Redis and a Celery worker in
                     production deployments).
                   </p>
@@ -575,15 +575,15 @@ export function SettingsPage() {
                   <RefreshCw className="h-4 w-4" aria-hidden="true" /> Reprocess pending
                 </Button>
               </div>
-              <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50/40 p-3">
+              <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-line bg-inset p-3">
                 <div className="max-w-md">
-                  <p className="text-xs font-semibold text-rose-800">Reset runtime settings</p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-rose-700/80">
+                  <p className="text-xs font-semibold text-critical">Reset runtime settings</p>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-critical">
                     Restores upload limits, scoring weights, correlation threshold, auto-enrichment and retention values to their defaults.
                     Stored investigations are not modified until risk is recalculated.
                   </p>
                 </div>
-                <Button variant="outline" className="text-rose-700 hover:bg-rose-50" onClick={() => setResetOpen(true)}>
+                <Button variant="outline" className="text-critical hover:bg-panel-hover" onClick={() => setResetOpen(true)}>
                   <RotateCcw className="h-4 w-4" aria-hidden="true" /> Reset defaults
                 </Button>
               </div>
@@ -593,9 +593,9 @@ export function SettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Database className="h-4 w-4 text-slate-500" aria-hidden="true" /> Retention & cleanup
+                <Database className="h-4 w-4 text-fg-muted" aria-hidden="true" /> Retention & cleanup
               </CardTitle>
-              <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+              <p className="mt-0.5 text-xs leading-relaxed text-fg-muted">
                 Preview what the retention policy would remove using the saved settings. Cleanup is irreversible.
               </p>
             </CardHeader>
@@ -616,18 +616,18 @@ export function SettingsPage() {
                       { label: 'Orphan indicators', value: retentionQuery.data.orphan_indicators_to_prune },
                       { label: 'Stale jobs', value: retentionQuery.data.stale_jobs_to_delete },
                     ].map((item) => (
-                      <div key={item.label} className="rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2">
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{item.label}</p>
-                        <p className="mt-0.5 text-lg font-semibold tabular-nums text-slate-900">{item.value}</p>
+                      <div key={item.label} className="rounded-lg border border-line bg-inset px-3 py-2">
+                        <p className="text-[10px] font-semibold uppercase tracking-wide text-fg-muted">{item.label}</p>
+                        <p className="mt-0.5 text-lg font-semibold tabular-nums text-fg">{item.value}</p>
                       </div>
                     ))}
                   </div>
-                  <div className="space-y-1 text-[11px] leading-relaxed text-slate-500">
+                  <div className="space-y-1 text-[11px] leading-relaxed text-fg-muted">
                     <p>{retentionQuery.data.note}</p>
                     <p>
-                      Investigation cutoff: <span className="font-medium text-slate-700">{formatDate(retentionQuery.data.investigation_cutoff)}</span>{' '}
+                      Investigation cutoff: <span className="font-medium text-fg-secondary">{formatDate(retentionQuery.data.investigation_cutoff)}</span>{' '}
                       ({retentionQuery.data.retention_days} days) · Audit cutoff:{' '}
-                      <span className="font-medium text-slate-700">{formatDate(retentionQuery.data.audit_cutoff)}</span> (
+                      <span className="font-medium text-fg-secondary">{formatDate(retentionQuery.data.audit_cutoff)}</span> (
                       {retentionQuery.data.audit_log_retention_days} days)
                     </p>
                   </div>
@@ -650,14 +650,14 @@ export function SettingsPage() {
               ) : null}
 
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-fg-muted">
                   {retentionQuery.data
                     ? `${retentionQuery.data.investigations_to_delete + retentionQuery.data.audit_entries_to_delete} record(s) eligible under the current policy.`
                     : 'Preview unavailable.'}
                 </p>
                 <Button
                   variant="outline"
-                  className="text-rose-700 hover:bg-rose-50"
+                  className="text-critical hover:bg-panel-hover"
                   disabled={!retentionQuery.data}
                   onClick={() => setCleanupOpen(true)}
                 >
@@ -672,9 +672,9 @@ export function SettingsPage() {
           <CardHeader className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Server className="h-4 w-4 text-slate-500" aria-hidden="true" /> System status
+                <Server className="h-4 w-4 text-fg-muted" aria-hidden="true" /> System status
               </CardTitle>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-fg-muted">
                 Read-only deployment summary. Integration provider keys are read from the server environment and never returned by the API.
               </p>
             </div>
@@ -693,56 +693,56 @@ export function SettingsPage() {
               <>
                 <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
                   {Object.entries(systemQuery.data.counts).map(([key, value]) => (
-                    <div key={key} className="rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2">
-                      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{titleCase(key)}</p>
-                      <p className="mt-0.5 text-lg font-semibold tabular-nums text-slate-900">{value}</p>
+                    <div key={key} className="rounded-lg border border-line bg-inset px-3 py-2">
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-fg-muted">{titleCase(key)}</p>
+                      <p className="mt-0.5 text-lg font-semibold tabular-nums text-fg">{value}</p>
                     </div>
                   ))}
                 </div>
 
                 <div className="grid gap-4 lg:grid-cols-2">
-                  <div className="rounded-lg border border-slate-200 p-3.5">
-                    <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-                      <Lock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" /> Threat-intelligence providers
+                  <div className="rounded-lg border border-line p-3.5">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold text-fg">
+                      <Lock className="h-3.5 w-3.5 text-fg-muted" aria-hidden="true" /> Threat-intelligence providers
                     </p>
-                    <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{systemQuery.data.providers.note}</p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-fg-muted">{systemQuery.data.providers.note}</p>
                     <div className="mt-2 space-y-2 text-[11px]">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="w-28 shrink-0 text-slate-500">Configured</span>
+                        <span className="w-28 shrink-0 text-fg-muted">Configured</span>
                         {systemQuery.data.providers.configured.length ? (
                           systemQuery.data.providers.configured.map((name) => (
                             <Badge key={name} tone="emerald">{name}</Badge>
                           ))
                         ) : (
-                          <span className="text-slate-400">None</span>
+                          <span className="text-fg-muted">None</span>
                         )}
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="w-28 shrink-0 text-slate-500">Not configured</span>
+                        <span className="w-28 shrink-0 text-fg-muted">Not configured</span>
                         {systemQuery.data.providers.not_configured.length ? (
                           systemQuery.data.providers.not_configured.map((name) => (
                             <Badge key={name} tone="slate">{name}</Badge>
                           ))
                         ) : (
-                          <span className="text-slate-400">None</span>
+                          <span className="text-fg-muted">None</span>
                         )}
                       </div>
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-slate-200 p-3.5">
-                    <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-                      <ShieldCheck className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" /> Static-analysis guarantees
+                  <div className="rounded-lg border border-line p-3.5">
+                    <p className="flex items-center gap-1.5 text-xs font-semibold text-fg">
+                      <ShieldCheck className="h-3.5 w-3.5 text-fg-muted" aria-hidden="true" /> Static-analysis guarantees
                     </p>
-                    <ul className="mt-2 grid gap-1.5 text-[11px] text-slate-600 sm:grid-cols-2">
+                    <ul className="mt-2 grid gap-1.5 text-[11px] text-fg-secondary sm:grid-cols-2">
                       {Object.entries(systemQuery.data.analysis_guarantees).map(([key, enabled]) => (
-                        <li key={key} className="flex items-center justify-between gap-2 rounded-md bg-slate-50 px-2 py-1.5">
+                        <li key={key} className="flex items-center justify-between gap-2 rounded-md bg-inset px-2 py-1.5">
                           <span>{titleCase(humanize(key))}</span>
                           <Badge tone={enabled ? 'amber' : 'emerald'}>{enabled ? 'Yes' : 'Never'}</Badge>
                         </li>
                       ))}
                     </ul>
-                    <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500">
+                    <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-fg-muted">
                       {typeof systemQuery.data.capabilities.score_cap === 'number' ? (
                         <span>Score cap: {systemQuery.data.capabilities.score_cap}</span>
                       ) : null}
@@ -781,7 +781,7 @@ export function SettingsPage() {
               The current weights, score cap and unverified-authentication factor will be applied to stored findings for all completed
               investigations. Findings and evidence are not changed.
             </p>
-            {dirty ? <p className="font-medium text-amber-700">You have unsaved settings changes; only the saved configuration is applied.</p> : null}
+            {dirty ? <p className="font-medium text-medium">You have unsaved settings changes; only the saved configuration is applied.</p> : null}
           </div>
         }
         confirmLabel="Recalculate scores"
@@ -811,7 +811,7 @@ export function SettingsPage() {
               outside the saved retention windows. Investigations with active analysis are skipped.
             </p>
             {retentionQuery.data ? (
-              <p className="mt-2 font-medium text-rose-700">
+              <p className="mt-2 font-medium text-critical">
                 Eligible now: {retentionQuery.data.investigations_to_delete} investigation
                 {retentionQuery.data.investigations_to_delete === 1 ? '' : 's'}, {retentionQuery.data.reports_to_delete} report
                 {retentionQuery.data.reports_to_delete === 1 ? '' : 's'} and {retentionQuery.data.audit_entries_to_delete} audit entr

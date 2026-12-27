@@ -192,11 +192,11 @@ export function CopyableValue({
 export type AuthTone = 'success' | 'critical' | 'medium' | 'slate' | 'accent';
 
 export const AUTH_TONE_CLASSES: Record<AuthTone, string> = {
-  success: 'border-success/35 bg-success/10 text-success',
-  critical: 'border-critical/35 bg-critical/10 text-critical',
-  medium: 'border-medium/35 bg-medium/10 text-medium',
+  success: 'border-line bg-panel-raised text-success',
+  critical: 'border-line bg-panel-raised text-critical',
+  medium: 'border-line bg-panel-raised text-medium',
   slate: 'border-line bg-panel-raised text-fg-secondary',
-  accent: 'border-accent/35 bg-accent/10 text-accent',
+  accent: 'border-line bg-panel-raised text-accent',
 };
 
 export interface AuthClaimView {

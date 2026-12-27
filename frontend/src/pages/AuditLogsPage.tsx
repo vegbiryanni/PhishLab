@@ -128,7 +128,7 @@ export function AuditLogsPage() {
                 <div className="min-w-[16rem] flex-1">
                   <Label htmlFor="audit-q">Search description or action</Label>
                   <div className="relative">
-                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-muted" aria-hidden="true" />
                     <Input
                       id="audit-q"
                       value={searchInput}
@@ -197,14 +197,14 @@ export function AuditLogsPage() {
                 </div>
               </div>
               {dateRangeInvalid ? (
-                <p className="text-[11px] text-rose-600">The start date is after the end date. Adjust the range to return results.</p>
+                <p className="text-[11px] text-critical">The start date is after the end date. Adjust the range to return results.</p>
               ) : null}
             </div>
           </Card>
 
           <Card>
             <div className="p-4">
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-fg-muted">
                 <Filter className="h-3.5 w-3.5" aria-hidden="true" /> Most frequent actions
               </p>
               {actions.length ? (
@@ -215,7 +215,7 @@ export function AuditLogsPage() {
                         type="button"
                         onClick={() => patchParams({ action: action === item.action ? null : item.action })}
                         className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1 text-left text-xs transition ${
-                          action === item.action ? 'bg-sky-50 text-sky-800' : 'text-slate-600 hover:bg-slate-50'
+                          action === item.action ? 'bg-inset text-accent' : 'text-fg-secondary hover:bg-panel-hover'
                         }`}
                       >
                         <span className="truncate font-mono text-[11px]">{item.action}</span>
@@ -225,7 +225,7 @@ export function AuditLogsPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-2 text-xs text-slate-500">No activity has been recorded yet.</p>
+                <p className="mt-2 text-xs text-fg-muted">No activity has been recorded yet.</p>
               )}
             </div>
           </Card>
@@ -252,7 +252,7 @@ export function AuditLogsPage() {
                   {items.length ? (
                     items.map((entry: AuditEntry) => (
                       <tr key={entry.id}>
-                        <td className="whitespace-nowrap text-[11px] text-slate-500">
+                        <td className="whitespace-nowrap text-[11px] text-fg-muted">
                           <span title={formatDate(entry.timestamp)}>{formatDate(entry.timestamp)}</span>
                         </td>
                         <td>
@@ -260,17 +260,17 @@ export function AuditLogsPage() {
                             {entry.action}
                           </Badge>
                         </td>
-                        <td className="max-w-[24rem] text-xs leading-relaxed text-slate-700">
+                        <td className="max-w-[24rem] text-xs leading-relaxed text-fg-secondary">
                           {entry.description}
                         </td>
-                        <td className="whitespace-nowrap text-xs text-slate-600">
+                        <td className="whitespace-nowrap text-xs text-fg-secondary">
                           {entry.user ? (
                             <>
-                              <span className="font-medium text-slate-800">{entry.user.username}</span>
-                              <span className="mt-0.5 block text-[10px] uppercase tracking-wide text-slate-400">{entry.user.role}</span>
+                              <span className="font-medium text-fg">{entry.user.username}</span>
+                              <span className="mt-0.5 block text-[10px] uppercase tracking-wide text-fg-muted">{entry.user.role}</span>
                             </>
                           ) : (
-                            <span className="text-slate-400">system</span>
+                            <span className="text-fg-muted">system</span>
                           )}
                         </td>
                         <td className="text-xs">
@@ -279,14 +279,14 @@ export function AuditLogsPage() {
                               View investigation
                             </Link>
                           ) : (
-                            <span className="text-slate-400">—</span>
+                            <span className="text-fg-muted">—</span>
                           )}
                         </td>
                         <td className="max-w-[20rem]">
                           {entry.details && Object.keys(entry.details).length ? (
                             <JsonBlock value={entry.details} label="Event details" maxHeight="max-h-48" />
                           ) : (
-                            <span className="text-xs text-slate-400">—</span>
+                            <span className="text-xs text-fg-muted">—</span>
                           )}
                         </td>
                       </tr>
@@ -294,9 +294,9 @@ export function AuditLogsPage() {
                   ) : (
                     <tr>
                       <td colSpan={6} className="px-4 py-12 text-center">
-                        <ScrollText className="mx-auto h-6 w-6 text-slate-300" aria-hidden="true" />
-                        <p className="mt-2 text-sm font-medium text-slate-700">No audit entries match these filters</p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <ScrollText className="mx-auto h-6 w-6 text-fg-muted" aria-hidden="true" />
+                        <p className="mt-2 text-sm font-medium text-fg-secondary">No audit entries match these filters</p>
+                        <p className="mt-1 text-xs text-fg-muted">
                           {dateRangeInvalid
                             ? 'Fix the date range above.'
                             : hasFilters
@@ -321,7 +321,7 @@ export function AuditLogsPage() {
               pageSize={data.page_size}
               onPageChange={(nextPage) => patchParams({ page: String(nextPage) }, false)}
             />
-            <div className="border-t border-slate-100 px-4 py-2.5 text-[11px] text-slate-500">
+            <div className="border-t border-line px-4 py-2.5 text-[11px] text-fg-muted">
               {data.note} Showing {items.length} of {data.total} {data.total === 1 ? 'entry' : 'entries'}
               {action ? ` · action: ${action}` : ''}.
             </div>

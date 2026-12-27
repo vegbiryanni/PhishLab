@@ -84,7 +84,7 @@ export function LoginPage() {
         </div>
 
         <div className="max-w-xl py-10">
-          <p className="text-2xs font-semibold uppercase tracking-label text-accent">Email threat intelligence</p>
+          <p className="text-2xs font-semibold uppercase tracking-label text-fg-secondary">Email threat intelligence</p>
           <p className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-fg xl:text-4xl">
             Read the message. Trace the evidence.
           </p>
@@ -98,7 +98,7 @@ export function LoginPage() {
               const Icon = principle.icon;
               return (
                 <li key={principle.title} className="flex items-start gap-3 rounded-control border border-line bg-panel px-3.5 py-3">
-                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-line bg-panel-raised text-accent">
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-line bg-panel-raised text-fg-secondary">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
@@ -127,7 +127,7 @@ export function LoginPage() {
           </div>
 
           <div className="card p-6 sm:p-8">
-            <p className="inline-flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-label text-accent">
+            <p className="inline-flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-label text-fg-secondary">
               <LockKeyhole className="h-3.5 w-3.5" aria-hidden="true" /> Workspace access
             </p>
             <h1 className="mt-2 text-2xl font-semibold tracking-tight text-fg">Sign in to your workspace</h1>

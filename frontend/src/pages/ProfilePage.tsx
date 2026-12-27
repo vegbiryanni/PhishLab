@@ -163,22 +163,22 @@ export function ProfilePage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <UserRound className="h-4 w-4 text-slate-500" aria-hidden="true" /> Account summary
+              <UserRound className="h-4 w-4 text-fg-muted" aria-hidden="true" /> Account summary
             </CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Username</dt>
-                <dd className="mt-0.5 flex items-center gap-2 text-sm font-semibold text-slate-900">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-[11px] font-bold uppercase text-white">
+                <dt className="text-[10px] font-semibold uppercase tracking-wide text-fg-muted">Username</dt>
+                <dd className="mt-0.5 flex items-center gap-2 text-sm font-semibold text-fg">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-line-strong text-[11px] font-bold uppercase text-fg">
                     {me.username.slice(0, 1)}
                   </span>
                   {me.username}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Role</dt>
+                <dt className="text-[10px] font-semibold uppercase tracking-wide text-fg-muted">Role</dt>
                 <dd className="mt-0.5">
                   <Badge tone={me.role === 'admin' ? 'violet' : me.role === 'analyst' ? 'sky' : 'slate'}>
                     <ShieldCheck className="h-3 w-3" aria-hidden="true" /> {titleCase(me.role)}
@@ -186,26 +186,26 @@ export function ProfilePage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Email</dt>
-                <dd className="mt-0.5 break-all text-sm text-slate-800">{me.email}</dd>
+                <dt className="text-[10px] font-semibold uppercase tracking-wide text-fg-muted">Email</dt>
+                <dd className="mt-0.5 break-all text-sm text-fg">{me.email}</dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Last sign-in</dt>
-                <dd className="mt-0.5 text-sm text-slate-800">{me.last_login_at ? formatDate(me.last_login_at) : 'This session'}</dd>
+                <dt className="text-[10px] font-semibold uppercase tracking-wide text-fg-muted">Last sign-in</dt>
+                <dd className="mt-0.5 text-sm text-fg">{me.last_login_at ? formatDate(me.last_login_at) : 'This session'}</dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Account status</dt>
+                <dt className="text-[10px] font-semibold uppercase tracking-wide text-fg-muted">Account status</dt>
                 <dd className="mt-0.5">
                   <Badge tone={me.is_active ? 'emerald' : 'slate'}>{me.is_active ? 'Active' : 'Inactive'}</Badge>
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Account created</dt>
-                <dd className="mt-0.5 text-sm text-slate-800">{formatDate(me.created_at, false)}</dd>
+                <dt className="text-[10px] font-semibold uppercase tracking-wide text-fg-muted">Account created</dt>
+                <dd className="mt-0.5 text-sm text-fg">{formatDate(me.created_at, false)}</dd>
               </div>
               <div>
-                <dt className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Permissions granted</dt>
-                <dd className="mt-0.5 text-sm text-slate-800">
+                <dt className="text-[10px] font-semibold uppercase tracking-wide text-fg-muted">Permissions granted</dt>
+                <dd className="mt-0.5 text-sm text-fg">
                   {granted} of {permissions.length}
                 </dd>
               </div>
@@ -217,9 +217,9 @@ export function ProfilePage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-slate-500" aria-hidden="true" /> Email address
+                <Mail className="h-4 w-4 text-fg-muted" aria-hidden="true" /> Email address
               </CardTitle>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-fg-muted">
                 Your email identifies your account on the sign-in page and receives no automatic notifications. Changing it is recorded in the
                 audit trail.
               </p>
@@ -251,9 +251,9 @@ export function ProfilePage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <KeyRound className="h-4 w-4 text-slate-500" aria-hidden="true" /> Change password
+                <KeyRound className="h-4 w-4 text-fg-muted" aria-hidden="true" /> Change password
               </CardTitle>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-fg-muted">
                 Changing your password rotates your session credentials. Other existing sessions stay valid until they expire.
               </p>
             </CardHeader>
@@ -298,7 +298,7 @@ export function ProfilePage() {
                     />
                   </div>
                 </div>
-                <p className="text-[11px] leading-relaxed text-slate-500">{PASSWORD_HINT}</p>
+                <p className="text-[11px] leading-relaxed text-fg-muted">{PASSWORD_HINT}</p>
                 <div className="flex justify-end">
                   <Button
                     type="submit"
@@ -316,9 +316,9 @@ export function ProfilePage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-slate-500" aria-hidden="true" /> Effective permissions
+              <ShieldCheck className="h-4 w-4 text-fg-muted" aria-hidden="true" /> Effective permissions
             </CardTitle>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-fg-muted">
               Derived from your {humanize(me.role)} role. Administrators can change roles from Users &amp; access.
             </p>
           </CardHeader>
@@ -328,21 +328,21 @@ export function ProfilePage() {
                 <li
                   key={key}
                   className={`flex items-start justify-between gap-3 rounded-lg border px-3 py-2 ${
-                    allowed ? 'border-slate-200 bg-white' : 'border-slate-100 bg-slate-50/60'
+                    allowed ? 'border-line bg-panel' : 'border-line bg-inset'
                   }`}
                 >
                   <div className="min-w-0">
-                    <p className={`text-xs font-semibold ${allowed ? 'text-slate-800' : 'text-slate-500'}`}>
+                    <p className={`text-xs font-semibold ${allowed ? 'text-fg' : 'text-fg-muted'}`}>
                       {PERMISSION_LABELS[key] ?? humanize(key)}
                     </p>
-                    <p className="mt-0.5 font-mono text-[10px] text-slate-400">{key}</p>
+                    <p className="mt-0.5 font-mono text-[10px] text-fg-muted">{key}</p>
                   </div>
                   {allowed ? (
-                    <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                    <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-success">
                       <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Allowed
                     </span>
                   ) : (
-                    <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-slate-400">
+                    <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-fg-muted">
                       <XCircle className="h-3.5 w-3.5" aria-hidden="true" /> Not allowed
                     </span>
                   )}

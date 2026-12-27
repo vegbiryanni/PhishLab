@@ -141,7 +141,7 @@ function SidebarContent({
                       cn(
                         'flex items-center gap-2.5 rounded-control px-2.5 py-2 text-ui font-medium transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar',
                         isActive
-                          ? 'bg-accent/10 text-accent ring-1 ring-inset ring-accent/25'
+                          ? 'bg-panel-hover text-fg shadow-[inset_3px_0_rgb(var(--pl-accent))]'
                           : 'text-fg-secondary hover:bg-panel-hover hover:text-fg',
                       )
                     }
@@ -161,18 +161,6 @@ function SidebarContent({
       </div>
     </div>
   );
-}
-
-const MIGRATED_ROUTES = new Set(['/', '/investigations', '/analysis', '/intelligence', '/iocs', '/campaigns', '/reports']);
-const MIGRATED_INVESTIGATION_WORKSPACE = /^\/investigations\/[^/]+(?:\/[^/]+)?$/;
-const MIGRATED_DETAIL = /^\/(?:iocs|campaigns)\/[^/]+$/;
-
-function isMigratedRoute(pathname: string): boolean {
-  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
-  if (MIGRATED_ROUTES.has(normalized)) return true;
-  // Phase 4 migrated the Threat Intelligence page, IOC Explorer and indicator detail.
-  // Phase 3 migrated the investigation detail workspace (all 11 tab routes).
-  return MIGRATED_INVESTIGATION_WORKSPACE.test(normalized) || MIGRATED_DETAIL.test(normalized);
 }
 
 export function Layout() {
@@ -265,7 +253,7 @@ export function Layout() {
       </DialogPrimitive.Root>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-chrome flex h-topbar shrink-0 items-center gap-2 border-b border-line bg-topbar/95 px-3 backdrop-blur sm:gap-3 sm:px-5">
+        <header className="sticky top-0 z-chrome flex h-topbar shrink-0 items-center gap-2 border-b border-line bg-topbar px-3 sm:gap-3 sm:px-5">
           <button
             ref={menuButtonRef}
             type="button"
@@ -323,7 +311,7 @@ export function Layout() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-2" aria-label="Account menu">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-2xs font-bold uppercase text-accent-fg">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-line-strong text-2xs font-bold uppercase text-fg">
                     {(me?.username ?? '?').slice(0, 1)}
                   </span>
                   <span className="hidden max-w-[8rem] truncate sm:inline">{me?.username}</span>
@@ -353,18 +341,7 @@ export function Layout() {
         </header>
 
         <main className="flex flex-1 flex-col" key={location.pathname}>
-          {/* Pages not yet migrated to the semantic tokens render on the legacy
-              light palette; remove this scope as each page is redesigned.
-              Migrated routes (overview, email analysis, investigation queue,
-              the investigation detail workspace with its tabs, Threat
-              Intelligence, IOC Explorer, indicator detail, campaigns and reports) use the semantic
-              tokens in both themes. */}
-          <PortalScope
-            className={cn(
-              'flex flex-1 flex-col',
-              !isMigratedRoute(location.pathname) && 'theme-legacy-light',
-            )}
-          >
+          <PortalScope className="flex flex-1 flex-col">
             <div className="mx-auto w-full max-w-content flex-1 px-4 py-5 sm:px-6 lg:px-8">
               <Suspense fallback={<LoadingState label="Loading page…" />}>
                 <Outlet />
