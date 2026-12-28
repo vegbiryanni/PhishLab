@@ -52,19 +52,8 @@ export default {
         },
       },
       fontFamily: {
-        sans: [
-          'Inter Variable',
-          'Inter',
-          'ui-sans-serif',
-          'system-ui',
-          '-apple-system',
-          'Segoe UI',
-          'Roboto',
-          'Helvetica Neue',
-          'Arial',
-          'sans-serif',
-        ],
-        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
+        sans: 'var(--pl-font-sans)',
+        mono: 'var(--pl-font-sans)',
       },
       fontSize: {
         '2xs': ['0.6875rem', { lineHeight: '1rem' }],
