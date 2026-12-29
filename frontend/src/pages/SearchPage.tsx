@@ -44,7 +44,7 @@ function GroupCount({ shown, total }: { shown: number; total: number }) {
 export function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
-  const q = (searchParams.get('q') ?? '').trim();
+  const q = (searchParams.get('q') ?? '').trim().replace(/\s+/g, ' ');
   const [input, setInput] = useState(q);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
@@ -59,13 +59,13 @@ export function SearchPage() {
   const query = useQuery({
     queryKey: ['search', requestPath],
     queryFn: ({ signal }) => api.get<SearchResponse>(requestPath, signal),
-    enabled: q.length >= 2,
+    enabled: q.length >= 2 && q.length <= 120,
   });
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const term = input.trim();
-    if (term.length < 2) return;
+    const term = input.trim().replace(/\s+/g, ' ');
+    if (term.length < 2 || term.length > 120) return;
     setSearchParams({ q: term });
   }
 
@@ -96,13 +96,14 @@ export function SearchPage() {
         ([, group]) => group.total > 0 && group.items.length > 0,
       )
     : [];
-
+  const category = nonEmpty.find(([key]) => key === searchParams.get('category'))?.[0];
+  const show = (key: string) => !category || category === key;
   return (
     <div>
       <PageHeader
-        eyebrow="Search"
-        title={q ? `Results for “${q}”` : 'Search PhishLab'}
-        description="Search across investigations, indicators, campaigns, analyst notes, attachments, reports and user accounts. Results are limited per category and respect your role."
+        eyebrow="Workspace"
+        title="Global search"
+        description="Find investigations, indicators, campaigns and related evidence you can access."
       />
 
       <div className="space-y-4">
@@ -117,6 +118,7 @@ export function SearchPage() {
                   <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-muted" aria-hidden="true" />
                   <Input
                     id="search-page-input"
+                    maxLength={120}
                     value={input}
                     onChange={(event) => setInput(event.target.value)}
                     placeholder="Subject, sender domain, indicator value, campaign name, note text…"
@@ -136,7 +138,7 @@ export function SearchPage() {
           </CardContent>
         </Card>
 
-        {q.length < 2 ? (
+        {q.length > 120 ? <Notice tone="amber">Use 2 to 120 characters for your search.</Notice> : q.length < 2 ? (
           <Notice tone="slate">Enter a search term of at least two characters to see results.</Notice>
         ) : query.isLoading ? (
           <LoadingState label="Searching…" />
@@ -144,7 +146,16 @@ export function SearchPage() {
           <ErrorAlert message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
         ) : data ? (
           <>
-            <Notice tone="slate">{data.note}</Notice>
+            {!!nonEmpty.length && <nav aria-label="Search categories" className="flex flex-wrap gap-2">
+              <Button size="sm" variant={!category ? 'secondary' : 'ghost'} aria-pressed={!category}
+                onClick={() => setSearchParams({q})}>All results · {data.total}</Button>
+              {nonEmpty.map(([key, group]) => <Button key={key} size="sm"
+                variant={category === key ? 'secondary' : 'ghost'} aria-pressed={category === key}
+                onClick={() => setSearchParams({q, category: key})}>
+                {titleCase(key)} · {group.total}
+              </Button>)}
+            </nav>}
+            <p role="status" className="break-all text-xs text-fg-muted">{data.total} matches for “{q}” · {data.note}</p>
             {downloadError ? <ErrorAlert title="Download failed" message={downloadError} /> : null}
             {integrity && <Notice tone="sky"><span role="status">{integrity}</span></Notice>}
 
@@ -161,7 +172,7 @@ export function SearchPage() {
               </Card>
             ) : (
               <div className="space-y-4">
-                {groups?.investigations.total ? (
+                {show('investigations') && groups?.investigations.total ? (
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
@@ -192,7 +203,7 @@ export function SearchPage() {
                   </Card>
                 ) : null}
 
-                {groups?.indicators.total ? (
+                {show('indicators') && groups?.indicators.total ? (
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
@@ -227,7 +238,7 @@ export function SearchPage() {
                   </Card>
                 ) : null}
 
-                {groups?.campaigns.total ? (
+                {show('campaigns') && groups?.campaigns.total ? (
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
@@ -262,7 +273,7 @@ export function SearchPage() {
                   </Card>
                 ) : null}
 
-                {groups?.notes.total ? (
+                {show('notes') && groups?.notes.total ? (
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
@@ -293,7 +304,7 @@ export function SearchPage() {
                   </Card>
                 ) : null}
 
-                {groups?.attachments.total ? (
+                {show('attachments') && groups?.attachments.total ? (
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
@@ -323,7 +334,7 @@ export function SearchPage() {
                   </Card>
                 ) : null}
 
-                {groups?.reports.total ? (
+                {show('reports') && groups?.reports.total ? (
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
@@ -364,7 +375,7 @@ export function SearchPage() {
                   </Card>
                 ) : null}
 
-                {groups?.users.total ? (
+                {show('users') && groups?.users.total ? (
                   <Card>
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
@@ -376,7 +387,7 @@ export function SearchPage() {
                       {groups.users.items.map((user) => (
                         <Link
                           key={user.id}
-                          to="/users"
+                          to={`/users?q=${encodeURIComponent(user.username)}`}
                           className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 transition hover:bg-panel-hover"
                         >
                           <div className="min-w-0">

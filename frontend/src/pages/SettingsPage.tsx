@@ -23,6 +23,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  Modal,
   ConfirmDialog,
   ErrorAlert,
   Input,
@@ -132,6 +133,10 @@ export function SettingsPage() {
   const [resetOpen, setResetOpen] = useState(false);
   const [recalcOpen, setRecalcOpen] = useState(false);
   const [cleanupOpen, setCleanupOpen] = useState(false);
+  const [section, setSection] = useState('Configuration');
+  const [review, setReview] = useState(false);
+  const [ruleSearch, setRuleSearch] = useState('');
+  const [baseline, setBaseline] = useState<SettingsPayload>();
   const [weightCategory, setWeightCategory] = useState('');
 
   const settingsQuery = useQuery({
@@ -150,8 +155,8 @@ export function SettingsPage() {
   const payload = settingsQuery.data;
 
   useEffect(() => {
-    if (settingsQuery.data) setForm(formFromPayload(settingsQuery.data));
-  }, [settingsQuery.data]);
+    if (settingsQuery.data && !baseline) setForm(formFromPayload(settingsQuery.data));
+  }, [settingsQuery.data, baseline]);
 
   useEffect(() => {
     if (message) {
@@ -164,6 +169,10 @@ export function SettingsPage() {
   const saveMutation = useMutation({
     mutationFn: (updates: Record<string, unknown>) => api.put<SettingsPayload>('/settings', updates),
     onSuccess: (data) => {
+      setBaseline(undefined);
+      setReview(false);
+      void queryClient.invalidateQueries({queryKey: ['system-retention']});
+      void queryClient.invalidateQueries({queryKey: ['audit-logs']});
       queryClient.setQueryData(['settings'], data);
       setMessage(data.message ?? 'Settings updated.');
       void queryClient.invalidateQueries({ queryKey: ['system-info'] });
@@ -173,6 +182,10 @@ export function SettingsPage() {
   const resetMutation = useMutation({
     mutationFn: () => api.post<SettingsPayload>('/settings/reset'),
     onSuccess: (data) => {
+      setBaseline(undefined);
+      setReview(false);
+      void queryClient.invalidateQueries({queryKey: ['system-retention']});
+      void queryClient.invalidateQueries({queryKey: ['audit-logs']});
       queryClient.setQueryData(['settings'], data);
       setResetOpen(false);
       setMessage(data.message ?? 'Runtime settings reset to defaults.');
@@ -285,15 +298,18 @@ export function SettingsPage() {
   const dirty = Object.keys(changedFields).length > 0 || weightsDirty;
 
   function updateNumeric(field: NumericField, value: string) {
+    setBaseline(baseline ?? payload);
     setForm((current) => (current ? { ...current, [field]: value } : current));
   }
 
   function updateWeight(ruleId: string, value: string) {
+    setBaseline(baseline ?? payload);
     setForm((current) => (current ? { ...current, weights: { ...current.weights, [ruleId]: value } } : current));
   }
 
   function restoreDefaultWeights() {
     if (!form || !payload) return;
+    setBaseline(baseline ?? payload);
     const next: Record<string, string> = {};
     for (const rule of payload.catalog.rules) {
       next[rule.rule_id] = String(rule.default_weight);
@@ -303,11 +319,12 @@ export function SettingsPage() {
 
   function discardChanges() {
     if (!payload) return;
+    setBaseline(undefined);
     setForm(formFromPayload(payload));
   }
 
   function save() {
-    if (hasErrors || !dirty) return;
+    if (hasErrors || !dirty || stale) return;
     const updates: Record<string, unknown> = { ...changedFields };
     if (weightsDirty) {
       updates.risk_weights = Object.fromEntries(
@@ -318,7 +335,19 @@ export function SettingsPage() {
   }
 
   const categories = payload.catalog.categories;
-  const visibleRules = payload.catalog.rules.filter((rule) => !weightCategory || rule.category === weightCategory);
+  const stale = Boolean(baseline && baseline !== payload);
+  const visibleRules = payload.catalog.rules.filter(rule =>
+    (!weightCategory || rule.category === weightCategory) &&
+    `${rule.label} ${rule.rule_id}`.toLowerCase().includes(ruleSearch.trim().toLowerCase()));
+  const differences = [
+    ...Object.entries(changedFields).map(([field, value]) => ({
+      label: field === 'auto_enrich' ? 'Automatic enrichment' : FIELD_META[field as NumericField].label,
+      before: original[field], after: value,
+    })),
+    ...Object.entries(weightChanges).map(([id, value]) => ({
+      label: id, before: originalWeights.get(id), after: value,
+    })),
+  ];
   const changedWeightCount = Object.keys(weightChanges).length;
 
   return (
@@ -326,7 +355,7 @@ export function SettingsPage() {
       <PageHeader
         eyebrow="Administration"
         title="Settings & system"
-        description="Runtime configuration for upload limits, explainable risk scoring, campaign correlation and data retention. Secrets and integration keys are read from server environment variables only and are never editable here."
+        description="Configure analysis and retention, review system health and run maintenance."
         actions={
           <Button
             variant="outline"
@@ -343,21 +372,31 @@ export function SettingsPage() {
       />
 
       <div className="space-y-4">
+        <nav aria-label="Settings sections" className="flex flex-wrap gap-2 border-b border-line pb-3">
+          {['Configuration', 'Risk weights', 'Maintenance', 'System status'].map(name => (
+            <Button key={name} variant={section === name ? 'secondary' : 'ghost'}
+              aria-pressed={section === name} onClick={() => setSection(name)}>{name}</Button>
+          ))}
+        </nav>
+        {stale && <Notice tone="amber">The saved configuration changed. Discard your draft and review the latest values.</Notice>}
+        {(dirty || stale) && section !== 'Configuration' && section !== 'Risk weights' &&
+          <Button variant="outline" onClick={() => setSection('Configuration')}>Return to unsaved settings</Button>}
         {message ? <Notice tone="sky">{message}</Notice> : null}
         {saveMutation.isError ? <ErrorAlert title="Could not save settings" message={errorMessage(saveMutation.error)} /> : null}
         {resetMutation.isError ? <ErrorAlert title="Could not reset settings" message={errorMessage(resetMutation.error)} /> : null}
 
-        <Card>
+        {(section === 'Configuration' || section === 'Risk weights') && <Card>
           <CardHeader className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Settings className="h-4 w-4 text-fg-muted" aria-hidden="true" /> Runtime settings
+                <Settings className="h-4 w-4 text-fg-muted" /> {section === 'Configuration' ? 'Runtime settings' : 'Scoring rules'}
               </CardTitle>
               <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-fg-muted">{payload.propagation_note}</p>
             </div>
             <Badge tone={dirty ? 'amber' : 'slate'}>{dirty ? 'Unsaved changes' : 'Saved'}</Badge>
           </CardHeader>
           <CardContent className="space-y-5">
+            {section === 'Configuration' ? <>
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {NUMERIC_FIELDS.map((field) => {
                 const meta = FIELD_META[field];
@@ -407,14 +446,14 @@ export function SettingsPage() {
                 <Switch
                   id="setting-auto-enrich"
                   checked={form.auto_enrich}
-                  onCheckedChange={(checked) => setForm((current) => (current ? { ...current, auto_enrich: checked } : current))}
+                  onCheckedChange={checked => { setBaseline(baseline ?? payload); setForm({ ...form, auto_enrich: checked }); }}
                   disabled={saveMutation.isPending}
                   aria-label="Automatic enrichment"
                 />
                 <span className="text-xs font-medium text-fg-secondary">{form.auto_enrich ? 'Enabled' : 'Disabled'}</span>
               </div>
             </div>
-
+            </> : (
             <div className="rounded-lg border border-line">
               <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line px-4 py-3">
                 <div>
@@ -425,6 +464,10 @@ export function SettingsPage() {
                   </p>
                 </div>
                 <div className="flex flex-wrap items-end gap-2">
+                  <div>
+                    <Label htmlFor="rule-search">Find a rule</Label>
+                    <Input id="rule-search" type="search" value={ruleSearch} onChange={e => setRuleSearch(e.target.value)} />
+                  </div>
                   <div>
                     <Label htmlFor="weight-category">Category</Label>
                     <Select
@@ -458,6 +501,7 @@ export function SettingsPage() {
                     </tr>
                   </thead>
                   <tbody>
+                    {!visibleRules.length && <tr><td colSpan={5}>No matching rules</td></tr>}
                     {visibleRules.map((rule) => {
                       const error = errors[`weight:${rule.rule_id}` as NumericField];
                       const changed = Number(form.weights[rule.rule_id]) !== originalWeights.get(rule.rule_id);
@@ -496,26 +540,28 @@ export function SettingsPage() {
                 Category caps and the dedupe policy are fixed: {payload.catalog.fixed_parameters.category_caps_note}{' '}
                 {payload.catalog.fixed_parameters.dedupe_note}
               </div>
-            </div>
+            </div>)}
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-[11px] text-fg-muted">{payload.secrets_note}</p>
               <div className="flex flex-wrap gap-2">
-                <Button variant="outline" onClick={discardChanges} disabled={!dirty || saveMutation.isPending}>
+                <Button variant="outline" onClick={discardChanges} disabled={(!dirty && !stale && !hasErrors) || saveMutation.isPending}>
                   Discard changes
                 </Button>
-                <Button onClick={save} loading={saveMutation.isPending} disabled={!dirty || hasErrors}>
-                  <Save className="h-4 w-4" aria-hidden="true" /> Save settings
+                <Button onClick={() => { saveMutation.reset(); setReview(true); }} disabled={!dirty || hasErrors || stale}>
+                  <Save className="h-4 w-4" aria-hidden="true" /> Review changes
                 </Button>
               </div>
             </div>
             {hasErrors ? (
-              <Notice tone="rose">Fix the highlighted values before saving. No changes have been sent to the server.</Notice>
+              <Notice tone="rose">
+                Check {Object.keys(errors).some(key => key.startsWith('weight:')) ? 'risk weights' : 'configuration'} before saving.
+              </Notice>
             ) : null}
           </CardContent>
-        </Card>
-
-        <div className="grid gap-4 xl:grid-cols-2">
+        </Card>}
+        {section === 'Maintenance' && <fieldset disabled={dirty || stale || hasErrors || resetMutation.isPending}
+          className="grid min-w-0 gap-4 xl:grid-cols-2">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -666,9 +712,8 @@ export function SettingsPage() {
               </div>
             </CardContent>
           </Card>
-        </div>
-
-        <Card>
+        </fieldset>}
+        {section === 'System status' && <Card>
           <CardHeader className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <CardTitle className="flex items-center gap-2">
@@ -768,9 +813,28 @@ export function SettingsPage() {
               </>
             ) : null}
           </CardContent>
-        </Card>
+        </Card>}
       </div>
 
+      <Modal open={review} onOpenChange={open => { if (!saveMutation.isPending) setReview(open); }}
+        title="Review changes" description="These settings apply across the workspace."
+        footer={<>
+          <Button variant="outline" disabled={saveMutation.isPending} onClick={() => setReview(false)}>Back</Button>
+          <Button loading={saveMutation.isPending} disabled={stale || hasErrors || !dirty} onClick={save}>Save settings</Button>
+        </>}>
+        {stale && <Notice tone="amber">Settings changed on the server. Discard this draft before continuing.</Notice>}
+        {changedFields.auto_enrich === true && <Notice tone="amber">
+          Eligible indicators will be sent to configured external providers without individual prompts.
+        </Notice>}
+        <dl className="divide-y divide-line text-sm">
+          {differences.map(({label, before, after}) => (
+            <div className="flex flex-wrap justify-between gap-2 py-3" key={label}>
+              <dt className="break-all">{label}</dt><dd>{String(before)} → {String(after)}</dd>
+            </div>
+          ))}
+        </dl>
+        {saveMutation.isError && <ErrorAlert message={errorMessage(saveMutation.error)} />}
+      </Modal>
       <ConfirmDialog
         open={recalcOpen}
         onOpenChange={setRecalcOpen}

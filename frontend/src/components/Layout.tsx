@@ -121,7 +121,12 @@ function SidebarContent({
       <Link to="/" aria-label="PhishLab home" onClick={onNavigate} className="flex h-topbar shrink-0 items-center gap-2.5 border-b border-line px-4 hover:bg-panel-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent">
         <BrandMark className="h-8 w-8" />
         <div className="min-w-0 leading-tight">
-          <p className="truncate text-sm font-semibold tracking-tight text-fg">PhishLab</p>
+          <p className="truncate text-sm font-semibold tracking-tight text-fg">
+            PhishLab
+            {import.meta.env.VITE_DEMO_MODE === 'true' && (
+              <span className="ml-2 rounded border border-line px-1.5 text-xs font-medium text-fg-secondary">Demo</span>
+            )}
+          </p>
           <p className="truncate text-2xs font-medium uppercase tracking-label text-fg-muted">Email Threat Lab</p>
         </div>
       </Link>
@@ -205,7 +210,7 @@ export function Layout() {
 
   function submitSearch(event: FormEvent) {
     event.preventDefault();
-    const term = searchText.trim();
+    const term = searchText.trim().replace(/\s+/g, ' ');
     if (term.length < 2) return;
     navigate(`/search?q=${encodeURIComponent(term)}`);
     setMobileOpen(false);
@@ -275,6 +280,7 @@ export function Layout() {
             <input
               ref={searchInputRef}
               type="search"
+              maxLength={120}
               value={searchText}
               onChange={(event) => setSearchText(event.target.value)}
               placeholder="Search investigations, IOCs, campaigns, notes…"

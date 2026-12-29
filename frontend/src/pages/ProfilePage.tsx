@@ -45,6 +45,7 @@ const PASSWORD_HINT =
   'At least 12 characters, with three of: lowercase, uppercase, digit and symbol. Must not contain your username or the mailbox part of your email address, and must differ from your current password.';
 
 export function ProfilePage() {
+  const [access, setAccess] = useState(false);
   const { me, refresh, logout } = useAuth();
   const [email, setEmail] = useState(me?.email ?? '');
   const [emailMessage, setEmailMessage] = useState<string | null>(null);
@@ -109,6 +110,16 @@ export function ProfilePage() {
   const emailDirty = email.trim().toLowerCase() !== me.email.toLowerCase();
   const permissions = Object.entries(me.permissions ?? {});
   const granted = permissions.filter(([, value]) => value).length;
+  const classes = [/\p{Ll}/u, /\p{Lu}/u, /\p{Nd}/u, /[^\p{L}\p{N}]/u].filter(re => re.test(newPassword)).length;
+  const mailbox = me.email.split('@')[0].toLowerCase();
+  const includesIdentity = newPassword.toLowerCase().includes(me.username.toLowerCase()) ||
+    (mailbox.length >= 3 && newPassword.toLowerCase().includes(mailbox));
+  const checks = [
+    {label: '12–200 characters', valid: newPassword.length >= 12 && newPassword.length <= 200},
+    {label: 'Three character types', valid: classes >= 3},
+    {label: 'Excludes username and mailbox', valid: !includesIdentity},
+    {label: 'Different from current password', valid: newPassword !== currentPassword},
+  ];
 
   function submitEmail(event: FormEvent) {
     event.preventDefault();
@@ -151,7 +162,7 @@ export function ProfilePage() {
       <PageHeader
         eyebrow="Account"
         title="Profile & security"
-        description="Manage your email address and password. Role permissions are assigned by an administrator and enforced by the API on every request."
+        description="Update your sign-in details and review the permissions assigned to your account."
         actions={
           <Button variant="outline" onClick={() => void logout()}>
             Sign out
@@ -160,10 +171,14 @@ export function ProfilePage() {
       />
 
       <div className="space-y-4">
+        <nav aria-label="Profile sections" className="flex gap-2 border-b border-line pb-3">
+          <Button variant={access ? 'ghost' : 'secondary'} aria-pressed={!access} onClick={() => setAccess(false)}>Account & security</Button>
+          <Button variant={access ? 'secondary' : 'ghost'} aria-pressed={access} onClick={() => setAccess(true)}>Permissions</Button>
+        </nav>
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <UserRound className="h-4 w-4 text-fg-muted" aria-hidden="true" /> Account summary
+              <UserRound className="h-4 w-4 text-fg-muted" /> Account details
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -174,7 +189,7 @@ export function ProfilePage() {
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-line-strong text-[11px] font-bold uppercase text-fg">
                     {me.username.slice(0, 1)}
                   </span>
-                  {me.username}
+                  <span className="break-all">{me.username}</span>
                 </dd>
               </div>
               <div>
@@ -213,7 +228,7 @@ export function ProfilePage() {
           </CardContent>
         </Card>
 
-        <div className="grid gap-4 xl:grid-cols-2">
+        {!access ? <div className="grid items-start gap-4 xl:grid-cols-[2fr_3fr]">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -299,11 +314,17 @@ export function ProfilePage() {
                   </div>
                 </div>
                 <p className="text-[11px] leading-relaxed text-fg-muted">{PASSWORD_HINT}</p>
+                {newPassword && <ul aria-live="polite" className="grid gap-1 text-xs sm:grid-cols-2">
+                  {checks.map(({label, valid}) => <li key={label} className={valid ? 'text-success' : 'text-fg-muted'}>
+                    {valid ? '✓' : '○'} {label}
+                  </li>)}
+                </ul>}
+                {confirmPassword && newPassword !== confirmPassword && <p role="alert" className="text-xs text-critical">Passwords do not match.</p>}
                 <div className="flex justify-end">
                   <Button
                     type="submit"
                     loading={passwordMutation.isPending}
-                    disabled={!currentPassword || !newPassword || !confirmPassword}
+                    disabled={!currentPassword || !newPassword || newPassword !== confirmPassword || checks.some(check => !check.valid)}
                   >
                     <LockKeyhole className="h-4 w-4" aria-hidden="true" /> Change password
                   </Button>
@@ -311,9 +332,7 @@ export function ProfilePage() {
               </form>
             </CardContent>
           </Card>
-        </div>
-
-        <Card>
+        </div> : <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-fg-muted" aria-hidden="true" /> Effective permissions
@@ -335,7 +354,6 @@ export function ProfilePage() {
                     <p className={`text-xs font-semibold ${allowed ? 'text-fg' : 'text-fg-muted'}`}>
                       {PERMISSION_LABELS[key] ?? humanize(key)}
                     </p>
-                    <p className="mt-0.5 font-mono text-[10px] text-fg-muted">{key}</p>
                   </div>
                   {allowed ? (
                     <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-success">
@@ -350,7 +368,7 @@ export function ProfilePage() {
               ))}
             </ul>
           </CardContent>
-        </Card>
+        </Card>}
       </div>
     </div>
   );
