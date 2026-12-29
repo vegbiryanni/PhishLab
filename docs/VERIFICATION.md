@@ -1,6 +1,6 @@
 # PhishLab Verification Report
 
-Recorded on **2026-12-24** from the repository at `D:\Downloads 2\PhishLab`, and updated on **2026-12-25** with the Docker Compose, PostgreSQL/Redis/Celery, Playwright E2E and screenshot run. This report records the actual commands executed, their results, what was **not** verified, untested code paths, security assumptions and known limitations/unfinished features.
+Recorded on **2026-12-24** during the original build, and updated on **2026-12-25** with the Docker Compose, PostgreSQL/Redis/Celery and Playwright E2E run. This report preserves those dated checkpoints; the latest local release verification is summarized in [frontend/reports/phase10-report.md](../frontend/reports/phase10-report.md). It records actual commands, results, paths that were **not** verified, untested code, security assumptions and known limitations.
 
 > **Update 2026-12-25 — Docker Compose stack verified.** The earlier "Docker deployment is not verified" statement applied to the 2026-12-24 run, when the Docker daemon was unavailable. On 2026-12-25 the Docker engine was started and the full Compose stack was built, started, seeded and tested; see section 0. The Jenkins pipeline itself, live AWS-style hosting and live threat-intelligence calls remain unverified (sections 10 and 11).
 
