@@ -132,6 +132,35 @@ afterEach(() => {
 });
 
 describe('Layout navigation', () => {
+  it('offers a keyboard path to content and keeps evidence out of titles', () => {
+    renderLayout(makeAuth('viewer'), '/investigations/private-id');
+    expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#workspace');
+    expect(screen.getByRole('main')).toHaveAttribute('tabindex', '-1');
+    expect(document.title).toBe('Investigations · PhishLab');
+  });
+
+  it('limits quick navigation by role and opens the filtered destination', async () => {
+    const user = userEvent.setup();
+    renderLayout(makeAuth('viewer'));
+    await user.keyboard('{Alt>}j{/Alt}');
+    const dialog = within(screen.getByRole('dialog'));
+    expect(dialog.getByRole('searchbox')).toHaveFocus();
+    expect(dialog.queryByText('Settings')).toBeNull();
+    expect(dialog.queryByText('Email Analysis')).toBeNull();
+    await user.type(dialog.getByRole('searchbox'), 'invest{Enter}');
+    expect(await screen.findByText('Investigations content')).toBeVisible();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('lets users choose compact tables without changing the default', async () => {
+    const user = userEvent.setup();
+    renderLayout(makeAuth('admin', ALL_PERMISSIONS));
+    await user.click(screen.getByRole('button', {name: 'Quick navigation'}));
+    const toggle = screen.getByRole('button', {name: 'Compact tables'});
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await user.click(toggle);
+    expect(localStorage.getItem('phishlab.compact')).toBe('true');
+  });
   it('shows read-only users only the workspace links available to them', () => {
     renderLayout(makeAuth('viewer'), '/');
     expect(screen.getByText('Overview content')).toBeInTheDocument();

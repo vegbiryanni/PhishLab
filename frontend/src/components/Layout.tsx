@@ -1,9 +1,13 @@
-import { Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { memo, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import {
   FileSearch,
+  ArrowUp,
+  ArrowUpRight,
+  ListFilter,
+  Rows3,
   FileText,
   Fingerprint,
   LayoutDashboard,
@@ -35,6 +39,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   LoadingState,
+  Modal,
   PortalScope,
 } from './ui';
 
@@ -98,7 +103,71 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-function SidebarContent({
+function visibleGroups(can: (permission: string) => boolean, isAdmin: boolean) {
+  return NAV_GROUPS.map(group => ({
+    ...group,
+    items: group.items.filter(item => (!item.adminOnly || isAdmin) && (!item.permission || can(item.permission))),
+  })).filter(group => group.items.length);
+}
+
+function QuickNavigation({ close, compact, toggle }: {
+  close: () => void;
+  compact: boolean;
+  toggle: () => void;
+}) {
+  const { me, can } = useAuth();
+  const [term, setTerm] = useState('');
+  const navigate = useNavigate();
+  const pages = visibleGroups(can, me?.role === 'admin').flatMap(group => group.items).concat([
+    { label: 'Global search', to: '/search', icon: <Search size={16} /> },
+    { label: 'Profile & security', to: '/profile', icon: <UserCog size={16} /> },
+  ]).filter(page => page.label.toLowerCase().includes(term.trim().toLowerCase()));
+
+  return (
+    <Modal open onOpenChange={close} title="Quick navigation"
+      description="Filter pages and press Enter to open the first match."
+      footer={<Button variant="outline" aria-pressed={compact} onClick={toggle} aria-label="Compact tables">
+        <Rows3 size={16} /> Compact tables: {compact ? 'On' : 'Off'}
+      </Button>}>
+      <input autoFocus type="search" className="field-input" aria-label="Filter pages" placeholder="Find a page"
+        value={term} onChange={e => setTerm(e.target.value)}
+        onKeyDown={e => {
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing && pages.length) {
+            e.preventDefault();
+            close();
+            navigate(pages[0].to);
+          }
+        }} />
+      <div className="mt-3 space-y-0.5 text-sm">
+        {!pages.length && <p role="status" className="py-3 text-fg-muted">No matching pages. Try a shorter name.</p>}
+        {pages.map((page, i) => (
+          <Link key={page.to} to={page.to} onClick={close}
+            className={cn('flex items-center gap-3 rounded-control px-3 py-2 hover:bg-panel-hover focus-visible:bg-panel-hover',
+              i === 0 && term.trim() && 'bg-inset text-accent')}>
+            {page.icon}{page.label}<ArrowUpRight className="ml-auto text-fg-muted" size={14} />
+          </Link>
+        ))}
+      </div>
+    </Modal>
+  );
+}
+
+function BackToTop() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const update = () => setVisible(window.scrollY > window.innerHeight);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+  return visible ? <Button className="fixed bottom-5 right-5 z-chrome shadow-panel" variant="outline"
+    aria-label="Back to top" onClick={() => {
+      document.getElementById('workspace')?.focus({preventScroll: true});
+      window.scrollTo(0, 0);
+    }}><ArrowUp size={16} /></Button> : null;
+}
+
+const SidebarContent = memo(function SidebarContent({
   onNavigate,
   can,
   isAdmin,
@@ -107,14 +176,7 @@ function SidebarContent({
   can: (permission: string) => boolean;
   isAdmin: boolean;
 }) {
-  const groups = NAV_GROUPS.map((group) => ({
-    ...group,
-    items: group.items.filter((item) => {
-      if (item.adminOnly && !isAdmin) return false;
-      if (item.permission && !can(item.permission)) return false;
-      return true;
-    }),
-  })).filter((group) => group.items.length > 0);
+  const groups = visibleGroups(can, isAdmin);
 
   return (
     <div className="flex h-full flex-col bg-sidebar">
@@ -166,31 +228,44 @@ function SidebarContent({
       </div>
     </div>
   );
-}
+});
 
 export function Layout() {
   const { me, logout, can } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchText, setSearchText] = useState('');
-  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [jumpOpen, setJumpOpen] = useState(false);
+  const jumpButton = useRef<HTMLButtonElement>(null);
+  const [compact, setCompact] = useState(() => {
+    try { return localStorage.getItem('phishlab.compact') === 'true'; } catch { return false; }
+  });
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const isAdmin = me?.role === 'admin';
-
-  // Keep the shell search in step with the search page URL (including history
-  // navigation and links into /search?q=…).
+  const section = '/' + location.pathname.split('/')[1];
+  const pageTitle = NAV_GROUPS.flatMap(group => group.items).find(item => item.to === section)?.label
+    ?? (section === '/profile' ? 'Profile' : section === '/search' ? 'Global search' : 'Workspace');
   useEffect(() => {
-    if (location.pathname === '/search') {
-      setSearchText(new URLSearchParams(location.search).get('q') ?? '');
-    }
-  }, [location.pathname, location.search]);
+    document.title = `${pageTitle} · PhishLab`;
+    return () => { document.title = 'PhishLab'; };
+  }, [pageTitle]);
+
+  function closeJump() {
+    setJumpOpen(false);
+    jumpButton.current?.focus();
+  }
 
   // "/" or Ctrl/Cmd+K focuses the global search, like most analyst consoles.
   useEffect(() => {
     if (mobileOpen) return;
     function onKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.isComposing || document.querySelector('[role="dialog"],[role="menu"]')) return;
+      if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'j') {
+        event.preventDefault();
+        setJumpOpen(true);
+        return;
+      }
       const target = event.target as HTMLElement | null;
       const isEditable =
         !!target &&
@@ -202,19 +277,11 @@ export function Layout() {
       const isSlash = event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey;
       if (!isCommandK && (isEditable || !isSlash)) return;
       event.preventDefault();
-      searchInputRef.current?.focus();
+      document.getElementById('global-search')?.focus();
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileOpen]);
-
-  function submitSearch(event: FormEvent) {
-    event.preventDefault();
-    const term = searchText.trim().replace(/\s+/g, ' ');
-    if (term.length < 2) return;
-    navigate(`/search?q=${encodeURIComponent(term)}`);
-    setMobileOpen(false);
-  }
 
   async function handleLogout() {
     await logout();
@@ -223,7 +290,13 @@ export function Layout() {
   }
 
   return (
-    <div className="flex h-full min-h-screen bg-canvas text-fg">
+    <div className="flex h-full min-h-screen bg-canvas text-fg" data-compact={compact}>
+      <a className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-2 focus:z-modal focus:rounded-control focus:bg-panel focus:p-3"
+        href="#workspace">Skip to content</a>
+      {jumpOpen && <QuickNavigation close={closeJump} compact={compact} toggle={() => {
+        setCompact(!compact);
+        try { localStorage.setItem('phishlab.compact', String(!compact)); } catch { /* Session only. */ }
+      }} />}
       <aside className="hidden w-sidebar shrink-0 border-r border-line bg-sidebar lg:block">
         <div className="sticky top-0 h-screen">
           <SidebarContent can={can} isAdmin={isAdmin} />
@@ -272,44 +345,16 @@ export function Layout() {
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
 
-          <form onSubmit={submitSearch} className="relative min-w-0 flex-1 max-w-lg" role="search">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-muted"
-              aria-hidden="true"
-            />
-            <input
-              ref={searchInputRef}
-              type="search"
-              maxLength={120}
-              value={searchText}
-              onChange={(event) => setSearchText(event.target.value)}
-              placeholder="Search investigations, IOCs, campaigns, notes…"
-              aria-label="Global search"
-              className="h-9 w-full rounded-control border border-control bg-inset pl-9 pr-10 text-sm text-fg outline-none transition-colors duration-fast placeholder:text-fg-muted hover:border-control-hover focus:border-accent focus:bg-panel focus:ring-2 focus:ring-accent/25"
-            />
-            {searchText ? (
-              <button
-                type="button"
-                aria-label="Clear search"
-                onClick={() => {
-                  setSearchText('');
-                  searchInputRef.current?.focus();
-                }}
-                className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-control text-fg-muted transition-colors duration-fast hover:bg-panel-hover hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            ) : (
-              <kbd
-                aria-hidden="true"
-                className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 items-center rounded border border-line bg-panel-raised px-1.5 py-0.5 font-mono text-2xs text-fg-muted sm:inline-flex"
-              >
-                /
-              </kbd>
-            )}
-          </form>
+          <GlobalSearch />
 
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <button ref={jumpButton} type="button" aria-label="Quick navigation" aria-keyshortcuts="Alt+J"
+              aria-haspopup="dialog" title="Quick navigation and table density (Alt+J)"
+              className="inline-flex h-9 items-center gap-2 rounded-control border border-line px-2 text-xs text-fg-secondary hover:bg-panel-hover"
+              onClick={() => setJumpOpen(true)}>
+              <ListFilter size={16} /><span className="hidden md:inline">Jump to</span>
+              <kbd className="hidden text-fg-muted xl:inline">Alt J</kbd>
+            </button>
             <Badge tone="slate" className="hidden sm:inline-flex">
               <ShieldCheck className="h-3 w-3" aria-hidden="true" /> {humanize(me?.role ?? '')}
             </Badge>
@@ -346,7 +391,8 @@ export function Layout() {
           </div>
         </header>
 
-        <main className="flex flex-1 flex-col" key={location.pathname}>
+        <span className="sr-only" aria-live="polite">{pageTitle}</span>
+        <main id="workspace" tabIndex={-1} className="flex min-w-0 flex-1 flex-col" key={location.pathname}>
           <PortalScope className="flex flex-1 flex-col">
             <div className="mx-auto w-full max-w-content flex-1 px-4 py-5 sm:px-6 lg:px-8">
               <Suspense fallback={<LoadingState label="Loading page…" />}>
@@ -355,7 +401,43 @@ export function Layout() {
             </div>
           </PortalScope>
         </main>
+        <BackToTop />
       </div>
     </div>
+  );
+}
+
+function GlobalSearch() {
+  const [text, setText] = useState('');
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (pathname === '/search') setText(new URLSearchParams(search).get('q') ?? '');
+  }, [pathname, search]);
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const term = text.trim().replace(/\s+/g, ' ');
+    if (term.length >= 2) navigate(`/search?q=${encodeURIComponent(term)}`);
+  }
+  return (
+    <form onSubmit={submit} className="relative min-w-0 flex-1 max-w-lg" role="search">
+      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-muted" aria-hidden="true" />
+      <input ref={input} id="global-search" type="search" maxLength={120} value={text}
+        onChange={event => setText(event.target.value)} placeholder="Search investigations, IOCs, campaigns, notes…"
+        aria-label="Global search" aria-keyshortcuts="/ Control+k Meta+k"
+        className="h-9 w-full rounded-control border border-control bg-inset pl-9 pr-9 text-sm text-fg placeholder:text-fg-muted hover:border-control-hover focus:border-accent focus:bg-panel" />
+      {text ? (
+        <button type="button" aria-label="Clear search" onClick={() => { setText(''); input.current?.focus(); }}
+          className="absolute right-1 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-control text-fg-muted hover:bg-panel-hover hover:text-fg">
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      ) : (
+        <kbd aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-line bg-panel-raised px-1.5 py-0.5 text-2xs text-fg-muted sm:inline-flex">
+          /
+        </kbd>
+      )}
+    </form>
   );
 }
