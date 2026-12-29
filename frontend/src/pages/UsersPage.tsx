@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Pencil,
@@ -7,8 +8,6 @@ import {
   Search,
   ShieldCheck,
   Trash2,
-  UserCheck,
-  UserCog,
   UserX,
   X,
 } from 'lucide-react';
@@ -20,7 +19,6 @@ import {
   Badge,
   Button,
   Card,
-  CardContent,
   ConfirmDialog,
   ErrorAlert,
   Input,
@@ -98,14 +96,26 @@ interface EditForm {
   email: string;
   role: Role;
   is_active: boolean;
-  password: string;
 }
 
 export function UsersPage() {
   const { me, refresh } = useAuth();
   const queryClient = useQueryClient();
-  const [searchInput, setSearchInput] = useState('');
-  const [queryText, setQueryText] = useState('');
+  const [params] = useSearchParams();
+  const [searchInput, setSearchInput] = useState(params.get('q') ?? '');
+  const [queryText, setQueryText] = useState(searchInput);
+  const [account, inspect] = useState<User | null>(null);
+  const [reset, setReset] = useState(false);
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [matrix, setMatrix] = useState(false);
+  function closeAccount() {
+    inspect(null);
+    setPassword('');
+    setConfirm('');
+    setReset(false);
+    setEditError(null);
+  }
   const [roleFilter, setRoleFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [message, setMessage] = useState<string | null>(null);
@@ -115,7 +125,7 @@ export function UsersPage() {
   const [createError, setCreateError] = useState<unknown>(null);
 
   const [editTarget, setEditTarget] = useState<User | null>(null);
-  const [editForm, setEditForm] = useState<EditForm>({ email: '', role: 'viewer', is_active: true, password: '' });
+  const [editForm, setEditForm] = useState<EditForm>({ email: '', role: 'viewer', is_active: true });
   const [editError, setEditError] = useState<unknown>(null);
 
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
@@ -167,6 +177,7 @@ export function UsersPage() {
       api.patch<User>(`/users/${userId}`, payload),
     onSuccess: (updated) => {
       const wasSelf = updated.id === me?.id;
+      closeAccount();
       setEditTarget(null);
       setEditError(null);
       setMessage(`User '${updated.username}' was updated.`);
@@ -235,7 +246,7 @@ export function UsersPage() {
 
   function openEdit(user: User) {
     setEditTarget(user);
-    setEditForm({ email: user.email, role: user.role, is_active: user.is_active, password: '' });
+    setEditForm({ email: user.email, role: user.role, is_active: user.is_active });
     setEditError(null);
     updateMutation.reset();
   }
@@ -246,13 +257,6 @@ export function UsersPage() {
     if (editForm.email.trim().toLowerCase() !== editTarget.email.toLowerCase()) payload.email = editForm.email.trim();
     if (editForm.role !== editTarget.role) payload.role = editForm.role;
     if (editForm.is_active !== editTarget.is_active) payload.is_active = editForm.is_active;
-    if (editForm.password) {
-      if (editForm.password.length < 12) {
-        setEditError(new ApiError(422, 'validation_error', 'New password must be at least 12 characters.'));
-        return;
-      }
-      payload.password = editForm.password;
-    }
     if (!Object.keys(payload).length) {
       setEditTarget(null);
       return;
@@ -274,8 +278,7 @@ export function UsersPage() {
   const editDirty = editTarget
     ? editForm.email.trim().toLowerCase() !== editTarget.email.toLowerCase() ||
       editForm.role !== editTarget.role ||
-      editForm.is_active !== editTarget.is_active ||
-      editForm.password.length > 0
+      editForm.is_active !== editTarget.is_active
     : false;
 
   return (
@@ -283,9 +286,12 @@ export function UsersPage() {
       <PageHeader
         eyebrow="Administration"
         title="Users & access"
-        description="Create accounts and assign the server-enforced role model. Accounts are never self-registered. Deactivate accounts instead of deleting them when analyst-note authorship must be preserved."
+        description="Manage sign-in access, review permissions and trace account activity."
         actions={
           <>
+            <Button variant="outline" onClick={() => setMatrix(true)}>
+              <ShieldCheck className="h-4 w-4" /> Role permissions
+            </Button>
             <Button variant="outline" onClick={() => void query.refetch()} loading={query.isFetching && !query.isLoading}>
               <RefreshCw className="h-4 w-4" aria-hidden="true" /> Refresh
             </Button>
@@ -305,58 +311,14 @@ export function UsersPage() {
           />
         ) : null}
 
-        <div className="grid gap-3 sm:grid-cols-3">
-          {ROLES.map((role) => (
-            <Card key={role.value}>
-              <CardContent className="space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <Badge tone={role.tone}>{role.label}</Badge>
-                  <span className="text-[11px] text-fg-muted">{role.value}</span>
-                </div>
-                <p className="text-[11px] leading-relaxed text-fg-muted">{role.summary}</p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-3">
-          <Card>
-            <CardContent className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-inset text-fg-secondary">
-                <UserCog className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-fg-muted">Matching users</p>
-                <p className="text-lg font-semibold tabular-nums text-fg">{total}</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-inset text-success">
-                <UserCheck className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-fg-muted">Active (in view)</p>
-                <p className="text-lg font-semibold tabular-nums text-fg">{activeCount}</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-inset text-fg-secondary">
-                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-fg-muted">Active administrators (in view)</p>
-                <p className="text-lg font-semibold tabular-nums text-fg">{adminCount}</p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
         <Card>
           <div className="space-y-3 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold">Account directory</h2>
+              {query.data && <p role="status" className="text-xs text-fg-muted">
+                {total} matching · {activeCount} active · {adminCount} active administrators
+              </p>}
+            </div>
             <form onSubmit={submitSearch} className="flex flex-wrap items-end gap-2">
               <div className="min-w-[16rem] flex-1">
                 <Label htmlFor="users-search">Search username or email</Label>
@@ -430,7 +392,9 @@ export function UsersPage() {
                               </span>
                               <div className="min-w-0">
                                 <p className="truncate text-xs font-semibold text-fg">
-                                  {user.username}
+                                  <button className="link" aria-label={`Inspect ${user.username}`} onClick={() => inspect(user)}>
+                                    {user.username}
+                                  </button>
                                   {isSelf ? (
                                     <span className="ml-1.5 rounded-full border border-line bg-inset px-1.5 py-0.5 text-[10px] font-medium text-accent">
                                       you
@@ -458,19 +422,7 @@ export function UsersPage() {
                               <Button size="sm" variant="outline" onClick={() => openEdit(user)}>
                                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Edit
                               </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="text-critical hover:bg-panel-hover"
-                                disabled={isSelf}
-                                title={isSelf ? 'You cannot delete your own account.' : `Delete ${user.username}`}
-                                onClick={() => {
-                                  deleteMutation.reset();
-                                  setDeleteTarget(user);
-                                }}
-                              >
-                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Delete
-                              </Button>
+                              <Button size="sm" variant="secondary" onClick={() => inspect(user)}>Details</Button>
                             </div>
                           </td>
                         </tr>
@@ -497,18 +449,94 @@ export function UsersPage() {
         ) : null}
       </div>
 
+      <Modal open={matrix} onOpenChange={setMatrix} title="Role permissions" size="lg"
+        description="Fixed role assignments. Only administrators can change an account’s role.">
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead><tr><th>Capability</th><th>Admin</th><th>Analyst</th><th>Viewer</th></tr></thead>
+            <tbody>
+              {[
+                ['Read investigations and download reports', 3],
+                ['Upload email and update investigations', 2],
+                ['Write notes and run lookups', 2],
+                ['Manage campaigns, generate and delete reports', 2],
+                ['Rebuild campaigns', 1],
+                ['Delete investigation data', 1],
+                ['Manage accounts and settings', 1],
+                ['View audit logs', 1],
+              ].map(([label, count]) => (
+                <tr key={label}><th scope="row">{label}</th>
+                  {[1, 2, 3].map(i => <td key={i} className={i > Number(count) ? 'text-fg-muted' : ''}>
+                    {i <= Number(count) ? 'Yes' : 'No'}
+                  </td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Modal>
+      {account && <Modal open onOpenChange={() => { if (!updateMutation.isPending) closeAccount(); }}
+        title={reset ? `Reset password for ${account.username}` : account.username}
+        description={`${titleCase(account.role)} · ${account.is_active ? 'Active' : 'Inactive'}`}>
+        {reset ? (
+          <div className="space-y-3">
+            <p className="text-xs text-fg-secondary">{PASSWORD_HINT} Share the new password through a secure channel.</p>
+            <Label htmlFor="reset-password">New password</Label>
+            <Input id="reset-password" type="password" autoComplete="new-password" maxLength={200}
+              value={password} onChange={e => setPassword(e.target.value)} />
+            <Label htmlFor="confirm-reset">Confirm password</Label>
+            <Input id="confirm-reset" type="password" autoComplete="new-password" maxLength={200}
+              value={confirm} onChange={e => setConfirm(e.target.value)} />
+            {confirm && confirm !== password && <p role="alert">Passwords do not match.</p>}
+            {editError ? <ErrorAlert message={errorMessage(editError)} /> : null}
+            <Button disabled={password.length < 12 || password !== confirm || account.id === me?.id}
+              loading={updateMutation.isPending}
+              onClick={() => updateMutation.mutate({userId: account.id, payload: {password}})}>Confirm reset</Button>
+          </div>
+        ) : (
+          <div className="space-y-4 text-xs">
+            <dl className="grid grid-cols-[auto_1fr] gap-3 break-all">
+              <dt>Email</dt><dd>{account.email}</dd>
+              <dt>Account ID</dt><dd>{account.id}</dd>
+              <dt>Created</dt><dd>{formatDate(account.created_at)}</dd>
+              <dt>Updated</dt><dd>{formatDate(account.updated_at)}</dd>
+              <dt>Last sign-in</dt><dd>{account.last_login_at ? formatDate(account.last_login_at) : 'Never'}</dd>
+            </dl>
+            <Link className="link inline-block" to={`/audit-logs?user_id=${account.id}`}>View activity</Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button onClick={() => { closeAccount(); openEdit(account); }}>Edit access</Button>
+              {account.id === me?.id ? <Link className="link" to="/profile">Change my password</Link> :
+                <Button variant="outline" onClick={() => setReset(true)}>Reset password</Button>}
+            </div>
+            <div className="space-y-2 border-t border-line pt-4">
+              <p>Deactivate this account under Edit access to preserve note attribution.</p>
+              <Button variant="outline" className="text-critical" disabled={account.id === me?.id}
+                onClick={() => { closeAccount(); deleteMutation.reset(); setDeleteTarget(account); }}>
+                <Trash2 className="h-4 w-4" /> Delete account
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>}
       <Modal
         open={createOpen}
         onOpenChange={(open) => {
+          if (createMutation.isPending) return;
           setCreateOpen(open);
-          if (!open) setCreateError(null);
+          if (!open) {
+            setCreateForm(current => ({ ...current, password: '' }));
+            setCreateError(null);
+          }
         }}
         title="Create user"
         description="The account is active immediately and can sign in with the initial password. Share it through a secure channel and ask the user to change it from their profile."
         size="md"
         footer={
           <>
-            <Button variant="outline" onClick={() => setCreateOpen(false)} disabled={createMutation.isPending}>
+            <Button variant="outline" onClick={() => {
+              setCreateForm(current => ({ ...current, password: '' }));
+              setCreateOpen(false);
+            }} disabled={createMutation.isPending}>
               Cancel
             </Button>
             <Button loading={createMutation.isPending} onClick={submitCreate}>
@@ -590,7 +618,7 @@ export function UsersPage() {
           }
         }}
         title={editTarget ? `Edit ${editTarget.username}` : 'Edit user'}
-        description="Role and activation changes take effect on the user's next request. Leave the password field blank to keep the current password."
+        description="Role and activation changes take effect on the next request."
         size="md"
         footer={
           <>
@@ -657,22 +685,6 @@ export function UsersPage() {
                 disabled={updateMutation.isPending || editIsSelf}
                 aria-label="Account active"
               />
-            </div>
-            <div>
-              <Label htmlFor="edit-password">
-                Reset password <span className="font-normal normal-case text-fg-muted">(optional)</span>
-              </Label>
-              <Input
-                id="edit-password"
-                type="password"
-                value={editForm.password}
-                onChange={(event) => setEditForm({ ...editForm, password: event.target.value })}
-                placeholder="Leave blank to keep current password"
-                autoComplete="new-password"
-                maxLength={200}
-                disabled={updateMutation.isPending}
-              />
-              <p className="mt-1 text-[11px] leading-relaxed text-fg-muted">{PASSWORD_HINT}</p>
             </div>
             {editError ? (
               <ErrorAlert title={conflictTitle(editError, 'Could not update user')} message={errorMessage(editError)} />

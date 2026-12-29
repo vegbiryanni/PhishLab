@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Filter, RefreshCw, ScrollText, Search, ShieldCheck, X } from 'lucide-react';
 import { api, errorMessage, withQuery } from '../lib/api';
 import { formatDate } from '../lib/format';
-import type { AuditEntry, AuditListResponse } from '../types';
+import type { AuditEntry, AuditListResponse, UsersListResponse } from '../types';
 import {
   Badge,
   Button,
@@ -14,7 +14,7 @@ import {
   JsonBlock,
   Label,
   LoadingState,
-  Notice,
+  Modal,
   PageHeader,
   Pagination,
   Select,
@@ -39,10 +39,32 @@ function actionTone(action: string): 'slate' | 'sky' | 'emerald' | 'amber' | 'ro
   return match?.tone ?? 'slate';
 }
 
+function safeDetails(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(safeDetails);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => {
+    if (key === 'password_reset' && typeof item === 'boolean') return [key, item];
+    const sensitive = /password|secret|token|cookie|session|api.?key|authorization|raw|body|content/i.test(key);
+    return [key, sensitive ? '[redacted]' : safeDetails(item)];
+  }));
+}
+
+function utcDay(daysAgo = 0) {
+  return new Date(Date.now() - daysAgo * 86400000).toISOString().slice(0, 10);
+}
 export function AuditLogsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchInput, setSearchInput] = useState(searchParams.get('q') ?? '');
-
+  const [selected, select] = useState<AuditEntry | null>(null);
+  const actor = searchParams.get('user_id') ?? '';
+  const investigation = searchParams.get('investigation_id') ?? '';
+  const directory = useQuery({
+    queryKey: ['users', '/users'],
+    queryFn: ({signal}) => api.get<UsersListResponse>('/users', signal),
+  });
+  const users = directory.data?.users ?? [];
+  const target = selected?.details?.target_user_id;
+  const targetName = selected?.details?.target_username ?? users.find(user => user.id === target)?.username;
   const action = searchParams.get('action') ?? '';
   const dateFrom = searchParams.get('date_from') ?? '';
   const dateTo = searchParams.get('date_to') ?? '';
@@ -59,11 +81,13 @@ export function AuditLogsPage() {
         page,
         page_size: pageSize,
         action: action || undefined,
+        user_id: actor || undefined,
+        investigation_id: investigation || undefined,
         q: searchParams.get('q') || undefined,
         date_from: dateFrom || undefined,
         date_to: dateTo || undefined,
       }),
-    [page, pageSize, action, dateFrom, dateTo, searchParams],
+    [page, pageSize, action, dateFrom, dateTo, searchParams, actor, investigation],
   );
 
   const query = useQuery({
@@ -83,7 +107,7 @@ export function AuditLogsPage() {
 
   function submitSearch(event: FormEvent) {
     event.preventDefault();
-    patchParams({ q: searchInput.trim() || null });
+    patchParams({ q: searchInput.trim(), investigation_id: String(new FormData(event.currentTarget as HTMLFormElement).get('investigation') ?? '').trim() });
   }
 
   function clearFilters() {
@@ -96,7 +120,7 @@ export function AuditLogsPage() {
   const data = query.data;
   const items = data?.items ?? [];
   const actions = data?.actions ?? [];
-  const hasFilters = Boolean(action || searchParams.get('q') || dateFrom || dateTo);
+  const hasFilters = Boolean(actor || investigation || action || searchParams.get('q') || dateFrom || dateTo);
   const dateRangeInvalid = Boolean(dateFrom && dateTo && dateFrom > dateTo);
 
   return (
@@ -104,7 +128,7 @@ export function AuditLogsPage() {
       <PageHeader
         eyebrow="Administration"
         title="Audit logs"
-        description="Tamper-evident operational trail of sign-ins, uploads, investigations, notes, reports, campaign changes and administrative actions. Passwords, session tokens, API keys and raw email content are never logged."
+        description="Review sign-ins, investigation activity and administrative changes. Date filters use UTC."
         actions={
           <Button variant="outline" onClick={() => void query.refetch()} loading={query.isFetching && !query.isLoading}>
             <RefreshCw className="h-4 w-4" aria-hidden="true" /> Refresh
@@ -113,15 +137,17 @@ export function AuditLogsPage() {
       />
 
       <div className="space-y-4">
-        <Notice tone="slate" className="flex items-start gap-2">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            Entries are append-only from the API and are retained according to the audit log retention setting. Dates are interpreted in UTC. Use
-            the action list to narrow to a specific event type.
-          </span>
-        </Notice>
-
-        <div className="grid gap-3 lg:grid-cols-[1fr_18rem]">
+        <div className="flex flex-wrap items-center gap-2">
+          <ShieldCheck className="h-4 w-4 text-fg-muted" />
+          {[1, 7, 30].map(days => (
+            <Button key={days} size="sm" variant="outline"
+              onClick={() => patchParams({date_from: utcDay(days - 1), date_to: utcDay()})}>
+              {days === 1 ? 'Today' : `Last ${days} days`}
+            </Button>
+          ))}
+          <Button size="sm" variant="ghost" onClick={() => patchParams({date_from: null, date_to: null})}>All dates</Button>
+        </div>
+        <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_16rem]">
           <Card>
             <div className="space-y-3 p-4">
               <form onSubmit={submitSearch} className="flex flex-wrap items-end gap-2">
@@ -138,6 +164,10 @@ export function AuditLogsPage() {
                     />
                   </div>
                 </div>
+                <div className="min-w-0 flex-auto">
+                  <Label htmlFor="audit-investigation">Investigation ID</Label>
+                  <Input key={investigation} name="investigation" id="audit-investigation" defaultValue={investigation} placeholder="UUID" />
+                </div>
                 <Button type="submit" variant="secondary">Search</Button>
                 {hasFilters ? (
                   <Button variant="ghost" onClick={clearFilters}>
@@ -146,7 +176,15 @@ export function AuditLogsPage() {
                 ) : null}
               </form>
 
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                <div>
+                  <Label htmlFor="audit-actor">Actor</Label>
+                  <Select id="audit-actor" value={actor} onChange={e => patchParams({user_id: e.target.value})}>
+                    <option value="">All actors</option>
+                    {users.map(user => <option key={user.id} value={user.id}>{user.username}</option>)}
+                    {actor && !users.some(user => user.id === actor) && <option value={actor}>{actor}</option>}
+                  </Select>
+                </div>
                 <div>
                   <Label htmlFor="audit-action">Action</Label>
                   <Select
@@ -205,7 +243,7 @@ export function AuditLogsPage() {
           <Card>
             <div className="p-4">
               <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-fg-muted">
-                <Filter className="h-3.5 w-3.5" aria-hidden="true" /> Most frequent actions
+                <Filter className="h-3.5 w-3.5" /> Frequent actions · all records
               </p>
               {actions.length ? (
                 <ul className="mt-2 space-y-1.5">
@@ -236,6 +274,7 @@ export function AuditLogsPage() {
 
         {data ? (
           <Card>
+            <h2 role="status" className="p-4 text-sm font-semibold">{data.total} events · newest first</h2>
             <div className="table-wrap">
               <table className="data-table">
                 <thead>
@@ -270,7 +309,7 @@ export function AuditLogsPage() {
                               <span className="mt-0.5 block text-[10px] uppercase tracking-wide text-fg-muted">{entry.user.role}</span>
                             </>
                           ) : (
-                            <span className="text-fg-muted">system</span>
+                            <span className="text-fg-muted">{entry.user_id || "Unattributed"}</span>
                           )}
                         </td>
                         <td className="text-xs">
@@ -283,11 +322,7 @@ export function AuditLogsPage() {
                           )}
                         </td>
                         <td className="max-w-[20rem]">
-                          {entry.details && Object.keys(entry.details).length ? (
-                            <JsonBlock value={entry.details} label="Event details" maxHeight="max-h-48" />
-                          ) : (
-                            <span className="text-xs text-fg-muted">—</span>
-                          )}
+                          <Button size="sm" variant="outline" onClick={() => select(entry)}>Inspect</Button>
                         </td>
                       </tr>
                     ))
@@ -328,6 +363,30 @@ export function AuditLogsPage() {
           </Card>
         ) : null}
       </div>
+      {selected && <Modal open onOpenChange={() => select(null)} title={selected.action}
+        description={formatDate(selected.timestamp)} size="lg">
+        <div className="space-y-4 break-words text-sm">
+          <p>{selected.description}</p>
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 break-all text-xs">
+            <dt>Event ID</dt><dd>{selected.id}</dd>
+            <dt>Actor</dt><dd>{selected.user?.username ?? selected.user_id ?? 'Unattributed'}</dd>
+            {target && <><dt>Target account</dt><dd>{String(targetName ?? 'Unknown')} · {String(target)}</dd></>}
+            {selected.investigation_id && <><dt>Investigation</dt><dd>
+              <Link className="link" to={`/investigations/${selected.investigation_id}`}>{selected.investigation_id}</Link>
+            </dd></>}
+          </dl>
+          {selected.details?.changes && <JsonBlock label="Recorded changes" value={safeDetails(selected.details.changes)} />}
+          <JsonBlock label="Event metadata" value={safeDetails(selected.details ?? {})} />
+          <div className="flex flex-wrap gap-2">
+            {selected.user_id && <Button variant="outline" onClick={() => {
+              patchParams({user_id: selected.user_id}); select(null);
+            }}>Filter by actor</Button>}
+            {selected.investigation_id && <Button variant="outline" onClick={() => {
+              patchParams({investigation_id: selected.investigation_id}); select(null);
+            }}>Filter by investigation</Button>}
+          </div>
+        </div>
+      </Modal>}
     </div>
   );
 }
