@@ -37,6 +37,15 @@ it('explains role limits',async()=>{
  mount();fireEvent.click(await screen.findByText('Role permissions'));
  expect(screen.getByText('Rebuild campaigns')).toBeVisible();
 });
+it('returns to the directory with a visible deletion conflict', async () => {
+  mount();
+  vi.spyOn(api, 'delete').mockRejectedValue(new Error('Deactivate this account instead.'));
+  fireEvent.click(await screen.findByRole('button', {name: 'Inspect sam'}));
+  fireEvent.click(screen.getByText('Delete account'));
+  fireEvent.click(screen.getByText('Delete user'));
+  expect(await screen.findByText('Could not delete user')).toBeVisible();
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
 it('sends actor and investigation filters and hides sensitive metadata',async()=>{
  const {get}=mount('/audit-logs?user_id=a&investigation_id=b');
  fireEvent.click(await screen.findByText('Inspect'));

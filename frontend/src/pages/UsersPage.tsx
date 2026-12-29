@@ -190,6 +190,7 @@ export function UsersPage() {
 
   const deleteMutation = useMutation({
     mutationFn: (userId: string) => api.delete<{ message: string }>(`/users/${userId}`),
+    onError: () => setDeleteTarget(null),
     onSuccess: () => {
       const username = deleteTarget?.username;
       setDeleteTarget(null);
@@ -261,7 +262,7 @@ export function UsersPage() {
       setEditTarget(null);
       return;
     }
-    if (editForm.email.trim() && !editForm.email.includes('@')) {
+    if (!editForm.email.includes('@')) {
       setEditError(new ApiError(422, 'validation_error', 'Enter a valid email address.'));
       return;
     }
@@ -696,7 +697,7 @@ export function UsersPage() {
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         onOpenChange={(open) => {
-          if (!open) {
+          if (!open && !deleteMutation.isPending) {
             setDeleteTarget(null);
             deleteMutation.reset();
           }
