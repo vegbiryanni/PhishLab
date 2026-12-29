@@ -12,6 +12,7 @@ RUN npm ci --no-audit --no-fund
 
 COPY index.html tsconfig.json tsconfig.app.json tsconfig.node.json vite.config.ts postcss.config.js tailwind.config.ts ./
 COPY src ./src
+COPY public ./public
 
 ARG VITE_API_BASE_URL=/api/v1
 ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}

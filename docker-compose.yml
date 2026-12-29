@@ -130,7 +130,7 @@ services:
     image: phishlab-frontend:local
     restart: unless-stopped
     ports:
-      - "${FRONTEND_PORT:-8080}:80"
+      - "${FRONTEND_BIND:-127.0.0.1}:${FRONTEND_PORT:-8080}:80"
     networks:
       - phishlab
     depends_on:

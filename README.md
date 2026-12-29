@@ -4,6 +4,7 @@ PhishLab is an email threat-intelligence, phishing-detection and investigation p
 
 ## Contents
 
+- [Windows localhost](#windows-localhost)
 - [Highlights](#highlights)
 - [Architecture](#architecture)
 - [Technology stack](#technology-stack)
@@ -162,7 +163,40 @@ Prerequisites: Docker Engine with the Compose v2 plugin (`docker compose version
    docker compose down -v       # stop and delete PostgreSQL/Redis/artifact data
    ```
 
-`frontend` listens on `${FRONTEND_PORT:-8080}` and proxies `/api/` to the API container. The API is also published on `127.0.0.1:${BACKEND_PORT:-8000}` for local debugging only.
+`frontend` listens on `${FRONTEND_BIND:-127.0.0.1}:${FRONTEND_PORT:-8080}` and proxies `/api/` to the API container. The API is also published on `127.0.0.1:${BACKEND_PORT:-8000}` for local debugging only.
+
+## Windows localhost
+
+For an existing installation, open PowerShell in the project folder and run:
+
+```powershell
+.\start-local.cmd
+```
+
+Open **http://localhost:8765** after startup. Leave the terminal open and use **Ctrl+C** to stop. If Windows asks whether to terminate the batch job, enter `Y`. After frontend changes, use `.\start-local.cmd --rebuild` instead. The launcher builds on first use, then reuses `backend/var/local-ui`. Use your existing local account. The separate sample preview on port 8080 has its own accounts.
+
+This launcher binds to IPv4 loopback, uses `backend/phishlab.db` and `backend/var/`, and runs tasks in the API process. It needs no Docker, Redis or second terminal. Restarting invalidates local sessions. Keep using the same hostname for sign-in and all subsequent requests. Local HTTP is intended for a single trusted machine. For HTTPS and separate workers use the deployment guide.
+
+### First setup on a new machine only
+
+Install Python 3.12 and Node.js 24 with npm. In the repository root run:
+
+```powershell
+py -3.12 -m venv backend\.venv
+.\backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+npm.cmd --prefix frontend ci
+```
+
+For a **new empty installation only**, ensure no environment or `.env` overrides point to another database. Initialize it once:
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m app.cli init-db
+cd ..
+.\start-local.cmd
+```
+
+Use the first administrator credential from `backend\var\bootstrap_admin_password.txt` privately, then change it in Profile and remove the bootstrap file. Existing installations should skip initialization. The launcher never resets passwords.
 
 ## Local development
 

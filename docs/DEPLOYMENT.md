@@ -35,7 +35,7 @@ Edit `.env` and set at least:
 | `ALLOWED_HOSTS` | Add the hostnames users type in the browser (comma-separated, no ports), e.g. `phishlab.example.com,localhost,127.0.0.1,backend,frontend`. Compose defaults reject unknown Host headers. |
 | `CORS_ORIGINS` | Normally the browser origin, e.g. `https://phishlab.example.com`. Same-origin SPA → nginx → API does not need CORS beyond this; keep it exact. |
 | `COOKIE_SECURE` | `true` when users access the site over HTTPS. |
-| `FRONTEND_PORT`, `BACKEND_PORT` | Host ports; `8080` (public entry point) and `127.0.0.1:8000` (loopback API debugging) by default. |
+| `FRONTEND_BIND`, `FRONTEND_PORT`, `BACKEND_PORT` | Defaults: `127.0.0.1:8080` for the UI and `127.0.0.1:8000` for API debugging. |
 | `MAX_UPLOAD_MB` | Initial upload size limit (1–100). Runtime setting can adjust within 1–100. |
 | `BOOTSTRAP_ADMIN_*` | First admin identity; leave `BOOTSTRAP_ADMIN_PASSWORD` empty to generate a random one written to the data volume. |
 | `DOCS_ENABLED` | Keep `false` in production. |
@@ -90,7 +90,7 @@ Or upload files through **Email Analysis** in the UI. `seed-demo` uploads/analys
 The bundled nginx listens on plain HTTP port 80 (published as `FRONTEND_PORT`). For production:
 
 1. Terminate TLS at a load balancer or reverse proxy (nginx, Caddy, Traefik, cloud LB) in front of `FRONTEND_PORT`.
-2. Forward `Host`, `X-Forwarded-For`, `X-Forwarded-Proto` to the frontend nginx; only expose `FRONTEND_PORT` publicly.
+2. Keep the public listener on the TLS proxy. For an off-host proxy, explicitly set `FRONTEND_BIND` to a private interface and restrict inbound traffic to the proxy. Forward `Host`, `X-Forwarded-For` and `X-Forwarded-Proto`. The bundled nginx and Uvicorn access logs are disabled to keep case IDs and search terms out of logs. Configure the external proxy to omit request URLs, query strings, cookies and bodies from logs. Application audit events remain enabled.
 3. Set `COOKIE_SECURE=true` and set `ALLOWED_HOSTS`/`CORS_ORIGINS` to the public HTTPS origin.
 4. Keep `BACKEND_PORT` bound to loopback (default) or remove the port mapping entirely.
 

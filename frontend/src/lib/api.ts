@@ -93,6 +93,8 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       headers,
       body,
       credentials: 'include',
+      cache: 'no-store',
+      redirect: 'error',
       signal: options.signal,
     });
   } catch (error) {
@@ -102,7 +104,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 
   if (!response.ok) {
     const apiError = await toApiError(response);
-    if (response.status === 401 && !path.startsWith('/auth/')) {
+    if (response.status === 401 && path !== '/auth/login' && apiError.code !== 'invalid_current_password') {
       window.dispatchEvent(new Event('phishlab:auth-expired'));
     }
     throw apiError;
@@ -136,12 +138,17 @@ export async function downloadFile(path: string, fallbackName = 'phishlab-downlo
     response = await fetch(`${API_BASE}${path.startsWith('/') ? path : `/${path}`}`, {
       method: 'GET',
       credentials: 'include',
+      cache: 'no-store',
+      redirect: 'error',
       headers: { Accept: '*/*' },
     });
   } catch {
     throw new ApiError(0, 'network_error', 'Could not reach the PhishLab API to download this file.');
   }
-  if (!response.ok) throw await toApiError(response);
+  if (!response.ok) {
+    if (response.status === 401) window.dispatchEvent(new Event('phishlab:auth-expired'));
+    throw await toApiError(response);
+  }
   const blob = await response.blob();
   let status = 'SHA-256 verification unavailable: no valid checksum recorded.';
   if (typeof expected === 'string' && /^[0-9a-f]{64}$/i.test(expected)) {

@@ -164,6 +164,14 @@ describe('request', () => {
 });
 
 describe('downloadFile', () => {
+  it('expires a stale session on a protected download and disallows redirects and caching', async () => {
+    const expired = vi.fn();
+    window.addEventListener('phishlab:auth-expired', expired, { once: true });
+    fetchMock.mockResolvedValue(new Response('', {status: 401}));
+    await expect(downloadFile('/reports/1/download')).rejects.toMatchObject({status: 401});
+    expect(expired).toHaveBeenCalledOnce();
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({cache: 'no-store', redirect: 'error'});
+  });
   const fetchMock = vi.fn();
   const originalCreateObjectURL = URL.createObjectURL;
   const originalRevokeObjectURL = URL.revokeObjectURL;
