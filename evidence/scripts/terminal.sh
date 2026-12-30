@@ -3,19 +3,20 @@
 set -euo pipefail
 suite=${1:?Choose bandit, backend, frontend, compose or playwright}
 out="$PWD/capture"
+columns=116
 case "$suite" in
-  bandit) rows=42 ;;
-  backend) rows=21 ;;
-  frontend) rows=27 ;;
-  compose) rows=23 ;;
-  playwright) rows=25 ;;
+  bandit) rows=48 ;;
+  backend) rows=23 ;;
+  frontend) rows=26 ;;
+  compose) rows=22 ;;
+  playwright) columns=158; rows=21 ;;
   *) exit 2 ;;
 esac
 if [[ ${PHISHLAB_CAPTURE_TERMINAL:-0} == 1 && ${2:-} != inside ]]; then
   echo "Starting $suite"
   trap 'test ! -f "$RUNNER_TEMP/$suite.problem" || cat "$RUNNER_TEMP/$suite.problem"' EXIT
   xvfb-run -a -s '-screen 0 2048x1440x24' \
-    xterm -fa 'DejaVu Sans Mono' -fs 14 -geometry "116x$rows" -b 20 \
+    xterm -fa 'DejaVu Sans Mono' -fs 14 -geometry "${columns}x$rows" -b 20 \
     -xrm 'XTerm*color4: #8fbfff' -xrm 'XTerm*color12: #a0c4ff' \
     -bg '#101822' -fg '#e4edf5' -xrm 'XTerm*allowTitleOps: false' \
     -e bash "$0" "$suite" inside
