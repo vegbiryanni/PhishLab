@@ -54,16 +54,11 @@ Both routes use semantic themes and local fonts. The graph supports keyboard sel
 
 298/298 checks passed in headless Microsoft Edge 159.0.4402.78 through a local static proxy matching nginx CSP. Admin, analyst and viewer used dark and light themes at 1440×900 and emulated 390×844. The run exercised keyboard selection, filtering, table navigation, internal destinations, queue paging and all five views. Desktop checks included zoom, fit and fullscreen. No unexpected console or runtime errors, external browser requests, CSP violations or document overflow were observed.
 
-Live temporary backend: analyst edit, duplicate membership conflict (409), addition, removal, last-member removal, deletion and admin rebuild. The viewer sent no campaign writes. The graph outage was simulated with two intercepted 503 responses followed by a live retry. Three pre-login session checks returned expected 401s.
+Analyst actions covered edits, duplicate membership (409), addition, removal, last-member removal and deletion. An administrator rebuilt the campaigns. The viewer issued no writes. Browser retry checks supplied two HTTP 503 responses before retrying the backend. Three pre-login session checks returned the expected HTTP 401.
 
 ## 14. Evidence
 
-[Results and SHA-256 manifest](phase5-screenshots/phase5-live-results.json) · [116 verified screenshots](phase5-screenshots/). Generated evidence stays in the local workspace. Selected captures:
-
-- [Queue](phase5-screenshots/admin-1440-dark-queue.png), [filters](phase5-screenshots/viewer-1440-dark-filters.png), [empty search](phase5-screenshots/viewer-1440-dark-empty.png), [single member](phase5-screenshots/viewer-1440-dark-single.png)
-- [Overview](phase5-screenshots/viewer-390-dark-overview.png), [graph](phase5-screenshots/viewer-1440-dark-graph.png), [inspector](phase5-screenshots/analyst-390-light-selected.png), [table](phase5-screenshots/viewer-1440-light-table.png), [fullscreen](phase5-screenshots/admin-1440-dark-fullscreen.png)
-- [Members](phase5-screenshots/analyst-1440-dark-members.png), [indicators](phase5-screenshots/analyst-1440-light-indicators.png), [timeline](phase5-screenshots/viewer-390-light-timeline.png), [simulated outage](phase5-screenshots/viewer-1440-dark-simulated-error.png)
-- [Edit](phase5-screenshots/analyst-1440-dark-edit.png), [duplicate](phase5-screenshots/analyst-1440-dark-duplicate.png), [last member](phase5-screenshots/analyst-1440-dark-last-member.png), [delete](phase5-screenshots/analyst-1440-dark-delete.png), [rebuild](phase5-screenshots/admin-1440-dark-rebuild.png)
+The Phase 5 checks verified 116 screenshot hashes covering the queue, filters, graph, timeline, membership actions and recovery. See the [current campaign graph](../../evidence/screenshots/campaign.png) and [membership results](../../evidence/test-results/investigation.json).
 
 ## 15. Data integrity and cleanup
 

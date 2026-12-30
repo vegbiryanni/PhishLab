@@ -94,14 +94,14 @@ Scripts: `npm run lint`, `npm run typecheck`, `npm run test:run` (or `npm run te
 - Route-level pages are lazy-loaded in `src/App.tsx`; add new routes there and to navigation in `src/components/Layout.tsx` with role/permission gating (UX only), and to the lazy map.
 - Use the existing UI primitives and CSS classes (`card`, `table-wrap`, `data-table`, `field-input`, `badge`, etc.) rather than one-off styles. Use `formatDate`/`formatRelative`/score and severity helpers from `src/lib/format.ts`.
 - Never render email HTML; never use `dangerouslySetInnerHTML`.
-- Tests use Vitest + Testing Library + jsdom, mocking the API client; add tests under `src/test` or alongside the feature (see existing 4 test files). Keep tests deterministic; no network access.
+- Use Vitest, Testing Library and jsdom. Put deterministic component tests in `src/test` or beside the feature. Keep network access disabled during unit tests.
 
 ### Threat-intelligence providers
 
 - Add an adapter in `app/integrations/providers.py` implementing the `ThreatIntelProvider` contract (`name`, `supported_types`, `is_configured`, `lookup`, `health`).
 - Route all HTTP through the allowlist client in `app/integrations/base.py`; secrets come only from settings/env. Never return raw provider bodies or the API key.
 - Register the provider in `all_providers()`; document its environment variable and supported indicator types.
-- Tests must mock HTTP transports/DNS; never call live external services from tests.
+- Keep HTTP and DNS unit tests deterministic and prevent outbound requests. Cover success, provider errors and timeouts.
 
 ### Sample corpus
 
@@ -142,7 +142,7 @@ There is no enforced code formatter for TS/CSS beyond ESLint; match surrounding 
 - Keep commits focused; describe *why* in the message.
 - Never commit `.env`, `.env.ci`, real API keys, database files (`*.db`), generated artifacts (`backend/var/`), `node_modules`, `dist`, `reports`, or Playwright output — these are git-ignored; verify with `git status` before committing.
 - Include tests for behaviour changes and update docs for user-visible/API/config changes.
-- In pull requests, list what was actually executed and any checks you could not run (for example Docker stack tests without a daemon).
+- In pull requests, identify the commands, environment, results and any blockers.
 
 ## 6. Documentation
 
@@ -150,5 +150,5 @@ There is no enforced code formatter for TS/CSS beyond ESLint; match surrounding 
 - `docs/API_DOCUMENTATION.md` — endpoint reference, auth/CSRF, error codes, rate limits.
 - `docs/SECURITY.md` — security model, controls, assumptions, limitations, hardening checklist.
 - `docs/DEPLOYMENT.md` — Compose operations, TLS, backups, CI, troubleshooting.
-- `docs/VERIFICATION.md` — recorded verification results and known limitations/unfinished items.
+- `docs/VERIFICATION.md` — dated checks, coverage and operational limits.
 - `README.md` — overview, quick start, environment variables, testing, validation status.

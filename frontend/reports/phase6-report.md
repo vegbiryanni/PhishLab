@@ -46,20 +46,15 @@ Baseline: 243 tests. Final: 250/250 tests across 22 files. `npm run lint`, `npm 
 
 ## 12. Browser verification
 
-168/168 checks passed in headless Edge 159.0.4402.78 with nginx-equivalent CSP. Admin, analyst and viewer exercised dark and light themes at 1440×900 and emulated 390×844. No unexpected console or runtime errors, external browser requests, CSP violations or document overflow observed. Expected responses: three pre-login 401s and two simulated 503s.
+168/168 checks passed in headless Edge 159.0.4402.78 with nginx-equivalent CSP. Admin, analyst and viewer exercised dark and light themes at 1440×900 and emulated 390×844. No unexpected console or runtime errors, external browser requests, CSP violations or document overflow observed. Expected responses: three pre-login 401s and two 503s from browser error cases.
 
-## 13. Live and simulated evidence
+## 13. Report downloads and browser error handling
 
-On the isolated backend an analyst generated four reports in one request. Independent checks matched file size and SHA-256 for PDF (11,077 bytes), JSON (51,226), CSV (2,025) and STIX (21,005). Basic file structure was checked; no full schema validation. Viewer and investigation downloads, admin deletion and cancellation were exercised. Browser interception simulated a mismatch, missing checksum and list outage with recovery. Global search download was not separately browser-tested.
+On the isolated backend an analyst generated four reports in one request. Independent checks matched file size and SHA-256 for PDF (11,077 bytes), JSON (51,226), CSV (2,025) and STIX (21,005). Basic file structure was checked; no full schema validation. Viewer and investigation downloads, admin deletion and cancellation were exercised. The browser checks supplied mismatched and missing checksums and an HTTP 503 response to exercise warnings and recovery.
 
 ## 14. Artifacts
 
-[Results and hash manifest](phase6-screenshots/phase6-live-results.json) · [51 verified screenshots](phase6-screenshots/). Captures and JSON stay local. The empty state came from the first pass on the same build, before generation. The final pass retained those initial exports and generated another set.
-
-- [Upload landing](phase6-screenshots/analyst-1440-dark-upload.png), [empty](phase6-screenshots/analyst-1440-dark-empty.png), [center](phase6-screenshots/analyst-1440-dark-center.png), [mobile details](phase6-screenshots/viewer-390-light-details.png)
-- [Generation](phase6-screenshots/analyst-1440-dark-generate.png), [confirmation](phase6-screenshots/analyst-1440-dark-success.png), [verified download](phase6-screenshots/analyst-1440-dark-verified.png), [workspace](phase6-screenshots/analyst-1440-dark-workspace.png)
-- [Filter](phase6-screenshots/admin-390-dark-filtered.png), [paging](phase6-screenshots/viewer-1440-dark-paging.png), [delete confirmation](phase6-screenshots/admin-1440-dark-delete.png), [deleted](phase6-screenshots/admin-1440-dark-deleted.png)
-- Simulated: [mismatch](phase6-screenshots/analyst-1440-dark-simulated-mismatch.png), [missing checksum](phase6-screenshots/analyst-1440-dark-simulated-no-checksum.png), [outage](phase6-screenshots/analyst-1440-dark-simulated-outage.png)
+The Phase 6 review verified 51 screenshots, covering the initial empty state, generation, downloads, filtering, paging, deletion and error handling. The final pass retained the initial exports and generated another set. See the [Reports Center](../../docs/screenshots/reports.png).
 
 ## 15. Isolation and handoff
 

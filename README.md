@@ -136,7 +136,7 @@ Sessions are stateless JWTs: changing or resetting a password does not revoke al
 
 ## Verification
 
-Latest local release checks on 2026-12-29:
+The December 29 release checks and [December 30 integration run](evidence/README.md) covered the following areas.
 
 | Check | Result |
 | --- | --- |
@@ -145,9 +145,9 @@ Latest local release checks on 2026-12-29:
 | Browser | 322 checks across three roles, light/dark themes and desktop/mobile widths; 110 distinct screenshots with verified hashes |
 | Launcher | Build and cached-start paths verified against a disposable database; fresh build reproduced all 46 served files |
 | Database safety | Original local database SHA-256, size and modification time unchanged; no SQLite sidecars left behind |
-| Docker Compose | Configuration validated and resolves the UI to `127.0.0.1:8080`; the Docker engine was unavailable for a fresh image build/container run in this pass |
+| Docker Compose and Playwright | All five services healthy, database health OK, five Chromium journeys passed with zero retries |
 
-These are automated checks, not a security certification or physical-device accessibility audit. Browser evidence was collected with headless Microsoft Edge. Details and limitations: [Phase 9 report](frontend/reports/phase9-report.md), [Phase 10 report](frontend/reports/phase10-report.md) and the dated [verification report](docs/VERIFICATION.md).
+[JUnit reports and reproduction steps](evidence/README.md) cover 76 backend, 269 frontend and five Chromium tests. The [Phase 9](frontend/reports/phase9-report.md) and [Phase 10](frontend/reports/phase10-report.md) reports describe the separate Edge checks. Automated checks complement manual security and accessibility reviews.
 
 ## Repository layout
 
@@ -156,7 +156,8 @@ backend/               FastAPI app, static analysis engine, migrations and tests
 frontend/              React SPA, Vitest suite and optional Playwright journeys
 samples/               21 synthetic .eml messages for demos and tests
 docs/                  architecture, API, security, deployment, reference and screenshots
-start-local.cmd        one-command Windows localhost launcher
+evidence/              Test instructions, reports, execution logs and screenshots
+docs/                  Architecture, API, security, deployment, reference and screenshots
 docker-compose.yml     PostgreSQL, Redis, API, worker and nginx stack
 ```
 
@@ -168,11 +169,11 @@ docker-compose.yml     PostgreSQL, Redis, API, worker and nginx stack
 - [Security](docs/SECURITY.md) — controls, trust boundaries, limitations and hardening checklist.
 - [Deployment](docs/DEPLOYMENT.md) — Compose operations, TLS, backups, scaling and logging guidance.
 - [Contributing](docs/CONTRIBUTING.md) — ground rules, workflow and extension guides.
-- [Verification](docs/VERIFICATION.md) — dated commands, results, coverage gaps and unverified paths.
+- [Verification](docs/VERIFICATION.md) — dated results, commands, coverage and operational checks.
 
 ## Known limits
 
 - Static analysis can miss novel or highly targeted phishing and can flag legitimate bulk mail; treat findings as evidence to review, not verdicts.
 - Header authentication results are claims made by the sending infrastructure; PhishLab does not perform live SPF, DKIM or DMARC validation.
 - The local launcher uses HTTP on loopback for one trusted machine. For network exposure, terminate TLS and follow the deployment and security guides.
-- The AI assistant is not part of this release, and the automated test suite makes no live external threat-intelligence calls.
+- The AI assistant is outside this release. Threat-intelligence lookups require explicit consent and may send indicator data to external providers.

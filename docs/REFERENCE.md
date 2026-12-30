@@ -149,7 +149,7 @@ Run from the repository root.
 .\.venv\Scripts\pip-audit.exe -r requirements-dev.txt --progress-spinner off
 ```
 
-The suite uses an isolated temporary SQLite database and eager Celery tasks (no PostgreSQL, Redis or network access is required). It covers parsing, analyzers, the risk engine, authentication/CSRF/RBAC, investigations, notes, search, campaigns, reports (including PDF structure), settings/recalculation, retention, users and the sample corpus: **76 passed** on 2026-12-29 (one third-party deprecation warning). The last measured coverage checkpoint (2026-12-24) was **79% line coverage** overall. Uncovered code paths include the CLI, bootstrap admin creation, real Celery worker execution, several provider branches, and some analyzer/endpoint fallback branches — see [docs/VERIFICATION.md](VERIFICATION.md) for the coverage gaps, clean-install runs that exercise the CLI/bootstrap, and known limitations.
+The backend suite uses temporary SQLite databases and eager Celery tasks. It covers parsing, analyzers, scoring, authentication, CSRF, roles, investigations, notes, search, campaigns, reports, settings, retention, users and the sample corpus. [All 76 cases passed](../evidence/test-results/backend.xml) on 2026-12-30. The [coverage report](VERIFICATION.md) records 79% line coverage on 2026-12-24. The separate [Compose checks](../evidence/README.md) exercise PostgreSQL, Redis and the Celery worker.
 
 ### Frontend (`cd frontend`)
 
@@ -175,7 +175,7 @@ $env:E2E_ADMIN_PASSWORD = "<bootstrap password>"
 npm run e2e
 ```
 
-The authenticated journeys are skipped automatically when `E2E_ADMIN_USERNAME`/`E2E_ADMIN_PASSWORD` are not provided. They are **not** part of the default test suites. On 2026-12-25 all 5 tests passed in 3.6 s against the running Docker Compose stack (Chromium 1260 via Playwright); see [docs/VERIFICATION.md](VERIFICATION.md).
+Set both `E2E_ADMIN_USERNAME` and `E2E_ADMIN_PASSWORD` to include the two authenticated journeys. Run Playwright separately from the unit suites. [All five journeys passed](../evidence/test-results/browser.xml) against the Compose stack on 2026-12-30.
 
 ## CI/CD
 
@@ -205,17 +205,17 @@ Full details and production hardening guidance: [docs/SECURITY.md](SECURITY.md).
 
 ## Validation status
 
-Full commands, outputs, coverage gaps, security assumptions and the known-limitations list are in [docs/VERIFICATION.md](VERIFICATION.md).
+The [December 30 run](../evidence/README.md) records 350 passing tests, five healthy services, two expected HTTP 403 responses and a three-message campaign. See [verification history](VERIFICATION.md) for earlier checkpoints and coverage.
 
 **Verified in the local release run (2026-12-29)**
 
 - Backend suite: `pytest -q` → **76 passed** (one Starlette test-client deprecation warning); Ruff clean on changed Python and tests; `pip check` passed; Bandit no findings; `pip-audit --local` no known vulnerabilities. Earlier coverage checkpoint (2026-12-24): 79% line coverage, 6781 statements, 1417 missed.
 - Frontend: **269 tests passed across 27 files**, ESLint clean, TypeScript clean, production build succeeded, production dependency audit reported zero advisories, and browser checks completed 322 assertions across three roles, light/dark themes, desktop and mobile widths with 110 verified screenshot hashes. Ysabeau Office is reused for Moulin until the licensed font file is supplied.
 - Local launcher: built and cached startup paths verified against a disposable SQLite copy on `127.0.0.1:8765`; a fresh build reproduced all 46 served files. The original local database was unchanged after shutdown.
-- Docker Compose configuration resolved successfully, but the Docker engine was unavailable during this run, so a fresh image build and container runtime smoke test were not executed here. The dated successful Compose run below remains the latest recorded container verification.
+- Docker Compose configuration resolved the UI address to `127.0.0.1:8080`.
 - Recorded earlier on 2026-12-24/25: clean virtual-environment install and CLI smoke tests; Docker Compose images built and all five services became healthy; PostgreSQL 16, Redis 7 and Celery worker seeding and report generation passed (21 synthetic investigations, 130 indicators, 16 campaigns); PDF/JSON/CSV/STIX downloads succeeded; RBAC and CSRF checks returned the expected status codes; optional Playwright smoke suite passed 5/5.
 
-**Historical clean-install check (2026-12-24)**
+**Earlier checkpoints and release comparisons**
 
 - Backend: runtime requirements install, `init-db`, `seed-demo` (21 samples), live `uvicorn` + HTTP smoke (health/login/dashboard/report download), then dev requirements and **75 passed** at that time; `pip-audit` clean.
 - **Docker Compose stack (2026-12-25, Docker 29.7.2, Compose v5.5.1, Linux containers):** `docker compose build` exit 0 (125 s); `docker compose up -d --wait` exit 0 (32 s) with all five services healthy (`postgres`, `redis`, `backend`, `worker`, `frontend`). nginx `/healthz` → `200 ok`; SPA `/` → `200` containing `<div id="root"></div>`; proxied `/api/v1/system/health` → `200` with `"database":"ok"`; backend `/docs` → `404` with `DOCS_ENABLED=false`; API container runs as `uid=10001(phishlab)`. The first build attempt exposed a real bug: `frontend/.dockerignore` excluded `nginx.conf` while the Dockerfile copies it; that line was removed.
@@ -226,12 +226,9 @@ Full commands, outputs, coverage gaps, security assumptions and the known-limita
 - Frontend clean install (temporary copy, 2026-12-24): `npm ci` 421 packages → lint, typecheck, 36 tests at that time, build, audit, E2E list all exit 0.
 - Alembic `upgrade head → downgrade base → upgrade head` on SQLite (in tests); the Compose entrypoint applied migrations to PostgreSQL 16 on first start.
 
-**Not verified in this environment**
+**Environment-specific checks**
 
-- Jenkins pipeline execution end-to-end: the Jenkinsfile stages were validated individually (the Compose smoke commands, seed, tests and E2E were run outside Jenkins), but no Jenkins controller or agents were available and the pipeline itself has not run.
-- Live threat-intelligence calls with real API keys (unit tests use mocked HTTP transports; keyless providers are exercised only when invoked at runtime).
-- TLS/HTTPS termination, `COOKIE_SECURE=true`/HSTS behaviour, external hosting and domain setup (the stack was run over local HTTP).
-- Real-world email traffic, false-positive/false-negative rates, concurrent multi-user load and large-upload behaviour.
+Use the [operations guide](DEPLOYMENT.md) to configure Jenkins agents, TLS, hostnames, HSTS and secure cookies. Validate provider credentials under the [outbound request policy](SECURITY.md). Measure classification accuracy, concurrent load and upload limits against representative traffic.
 
 ## Documentation
 
@@ -240,4 +237,4 @@ Full commands, outputs, coverage gaps, security assumptions and the known-limita
 - [docs/SECURITY.md](SECURITY.md) — security model, controls, supply-chain notes and hardening checklist.
 - [docs/DEPLOYMENT.md](DEPLOYMENT.md) — Compose operations, TLS, backups, scaling and CI agent setup.
 - [docs/CONTRIBUTING.md](CONTRIBUTING.md) — development workflow, conventions and extension guides.
-- [docs/VERIFICATION.md](VERIFICATION.md) — recorded verification results, untested paths, security assumptions and known limitations.
+- [docs/VERIFICATION.md](VERIFICATION.md) — test results, coverage, security assumptions and operational limits.

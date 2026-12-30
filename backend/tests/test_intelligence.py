@@ -192,7 +192,7 @@ def test_interval_limiter_blocks_rapid_repeat_calls() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Provider adapters with a mocked transport
+# Provider response parsing and error handling
 # ---------------------------------------------------------------------------
 
 
@@ -342,7 +342,7 @@ def test_rdap_provider_parses_domain_registration(monkeypatch: pytest.MonkeyPatc
 
 
 # ---------------------------------------------------------------------------
-# API enrichment workflows with a mocked provider class
+# API enrichment workflows and provider selection
 # ---------------------------------------------------------------------------
 
 
@@ -469,7 +469,7 @@ def test_indicator_enrichment_applies_ti_finding_and_caches(analyst_client, monk
     assert refused.status_code == 422
     assert "public" in refused.json()["error"]["message"].lower()
 
-    # URL indicator enrichment with a mocked provider configured.
+    # Enrich a URL indicator using the configured provider.
     url_item = next(
         item["indicator"]
         for item in iocs

@@ -4,7 +4,7 @@ Session expiry now clears the query and mutation caches. A late profile response
 
 The Windows launcher serves the compiled UI and API on IPv4 loopback, with strict local cookies, a per-process signing secret, trusted hosts, same-origin requests and production browser policy. It skips automatic administrator creation and uses the existing SQLite workspace with eager tasks. `README.md` covers startup, rebuilding and first installation.
 
-Container defaults publish the UI on loopback and omit nginx and Uvicorn access logs containing case URLs. The frontend image now includes `public/` for the theme bootstrap and local fonts. Compose configuration resolved to `127.0.0.1:8080`. The Docker engine was unavailable; image builds and container runtime checks remain unverified. Before external deployment, follow `docs/DEPLOYMENT.md`, configure TLS, protected secrets, proxy logging and backups, and run the Compose smoke tests.
+Container defaults publish the UI on loopback and omit nginx and Uvicorn access logs containing case URLs. The frontend image includes `public/` for the theme bootstrap and fonts. Compose resolved the UI to `127.0.0.1:8080`. The [December 30 integration run](../../evidence/README.md) subsequently recorded five healthy services and five passing Chromium journeys. Follow the [operations guide](../../docs/DEPLOYMENT.md) for TLS, secrets, proxy logging and backups.
 
 ## Evidence
 

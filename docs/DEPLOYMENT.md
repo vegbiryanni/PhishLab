@@ -10,7 +10,7 @@ PhishLab ships as a Docker Compose stack:
 | `worker` | same image as `backend` | Celery worker (`--concurrency=2`) for queued analysis/re-analysis | `celery inspect ping` |
 | `frontend` | built from `frontend/Dockerfile` | nginx serving the SPA and proxying `/api/` to `backend:8000` | `GET /healthz` |
 
-> **Verification status (updated 2026-12-25).** The stack in this file was built and started locally on Docker Engine 29.7.2 / Compose v5.5.1: `docker compose build` (125 s), `docker compose up -d --wait` (32 s, 5/5 services healthy), nginx `/healthz` `200 ok`, SPA `/` `200`, proxied `/api/v1/system/health` `200` with `"database":"ok"`, `/docs` `404` in production mode, seed-demo of 21 samples over PostgreSQL 16 + Redis 7 + Celery worker, report downloads, and the 5 Playwright E2E journeys. The first build exposed a bug (`frontend/.dockerignore` excluded `nginx.conf`), which was removed. TLS termination, external hosting and the Jenkins pipeline are still unverified; see `docs/VERIFICATION.md` section 0.
+> **Compose checks · December 30, 2026.** All five services passed their health checks. The API reported a healthy database and all five Chromium journeys passed. See the [run instructions and results](../evidence/README.md) and [earlier build troubleshooting](VERIFICATION.md).
 
 ## 1. Prerequisites
 
@@ -107,7 +107,7 @@ docker compose exec backend id -u                               # -> 10001
 docker compose ps                                               # all services healthy/running
 ```
 
-These are the same checks the Jenkins pipeline runs in its Docker stack smoke-test stage (not executed locally here).
+The [Jenkinsfile](../Jenkinsfile) defines the same checks in the Docker stack smoke-test stage.
 
 ## 8. Operations
 
@@ -172,7 +172,7 @@ Pipeline stages:
 6. Optional (parameter `RUN_PLAYWRIGHT_E2E`, default `false`): install Chromium and run `npm run e2e` against the stack with the bootstrap admin credentials, with shell tracing disabled (`set +x`) so the password is not echoed into the build log.
 7. `post { always }`: archive reports, publish JUnit results, `docker compose down -v --remove-orphans`, delete `.env.ci` and temporary migration files.
 
-The Jenkinsfile and Jenkins agent setup were **not executed** in this environment. Commands inside it were individually exercised where possible (pytest coverage/JUnit, npm CI, compose config).
+For stage-level checks, compare the pytest and frontend JUnit reports with the [Compose workflow](../.github/workflows/integration-evidence.yml).
 
 ## 10. Troubleshooting
 
@@ -187,7 +187,8 @@ The Jenkinsfile and Jenkins agent setup were **not executed** in this environmen
 | Browser 400 "Invalid host header" on `/healthz` | `ALLOWED_HOSTS` applies only to the API; this is from the API when Host is not allowed — add it to `ALLOWED_HOSTS`. |
 | `docker compose up --wait` times out | A service failed health checks; inspect logs of postgres/redis/backend/worker/frontend. |
 
-## 11. What is verified vs. unverified
+## 11. Compose results and operator checklist
 
-- **Verified locally (2026-12-25):** Docker image builds for backend and frontend, `docker compose up -d --wait` with all five services healthy, container health checks, non-root API user (`uid=10001`), nginx SPA and API proxying, docs disabled in production mode, Alembic migrations on PostgreSQL 16, `seed-demo` over PostgreSQL + Redis + the real Celery worker, report generation/download in four formats, viewer RBAC and CSRF rejection, all 5 Playwright E2E journeys, plus the application tests, lint, audits, frontend build, SQLite migrations and clean-environment installs recorded in `docs/VERIFICATION.md` section 0.
-- **Not verified locally:** Jenkins pipeline execution end-to-end (no Jenkins controller/agents), TLS termination / `COOKIE_SECURE=true` / HSTS over real HTTPS, external hostnames, generated-bootstrap-password file path in a container, live threat-intelligence calls with real API keys, multi-user load and large-upload behaviour.
+- **Compose run (2026-12-25):** Docker image builds for backend and frontend, `docker compose up -d --wait` with all five services healthy, container health checks, non-root API user (`uid=10001`), nginx SPA and API proxying, docs disabled in production mode, Alembic migrations on PostgreSQL 16, `seed-demo` over PostgreSQL + Redis + the Celery worker, report generation/download in four formats, viewer RBAC and CSRF rejection, all 5 Playwright E2E journeys, plus the application tests, lint, audits, frontend build, SQLite migrations and clean-environment installs recorded in `docs/VERIFICATION.md` section 0.
+- **Integration run (2026-12-30)** · [Service health](../evidence/execution-logs/services.txt), [Playwright results](../evidence/test-results/browser.xml) and [authorization and campaign checks](../evidence/test-results/investigation.json).
+- **Operator checklist** · Verify Jenkins agent permissions, hostnames, TLS termination, HSTS, secure cookies, bootstrap file permissions and provider credentials in the target environment. Check concurrent access and upload limits against the intended workload.

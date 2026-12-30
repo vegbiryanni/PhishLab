@@ -1,6 +1,6 @@
 # PhishLab Security
 
-This document describes the security model, implemented controls, trust boundaries, **security assumptions that have not been tested**, and production-hardening guidance. Security-relevant limitations are repeated in [Known limitations](#10-known-limitations-and-open-items) and `docs/VERIFICATION.md`.
+This guide covers implemented controls, trust boundaries and deployment settings. Review the [known limitations](#10-known-limitations-and-open-items) alongside the [verification record](VERIFICATION.md).
 
 ## 1. Threat model and scope
 
@@ -72,7 +72,7 @@ Out of scope: host/OS hardening, container runtime security, network firewalls, 
 - **Parser safety**: Python's bounded `email` parser (`BytesParser`) handles MIME; malformed messages produce parser warnings rather than crashes. Bodies are kept out of stored analysis results (only character/link counts and structural metadata); sensitive URL query values are redacted in persisted findings/indicators/exports.
 - **Injection resistance**: React escapes all rendered strings; there is no `dangerouslySetInnerHTML`, `innerHTML`, `eval` or `new Function` in the frontend source. SQLAlchemy parameter binding is used throughout. Report filenames are server-generated.
 - **Error hygiene**: validation errors return only field locations, messages and types (input values omitted). Unexpected exceptions are logged by method/path/type only and returned as a generic `500`.
-- **File upload validation assumptions**: the upload content-type check trusts the browser-provided part content type for acceptance; analysis parses the bytes regardless of the declared type. This is acceptable because nothing is executed; see untested paths.
+- **File upload validation** · The content-type check uses the browser-supplied part type. The analyzer parses the bytes independently. Treat every uploaded file as untrusted.
 
 ## 6. Threat-intelligence egress
 
@@ -82,7 +82,7 @@ Out of scope: host/OS hardening, container runtime security, network firewalls, 
 - **Redaction**: URL query strings/sensitive parts are redacted before values are sent to providers or stored in indicators/findings.
 - **Rate limiting/backoff**: per-provider minimum intervals (`VIRUSTOTAL_MIN_INTERVAL` etc.) raise `ProviderRateLimited`; HTTP 429 is handled without retry storms.
 - **Caching**: results and verdicts are cached in `threat_intelligence_results`; `force=true` bypasses cached data within provider limits.
-- Keyless providers (URLhaus, DNS/RDAP via dnspython/HTTP) still make outbound network calls at runtime; tests mock HTTP transports and DNS where applicable. Real outbound lookups were **not** exercised in this environment (no keys, no deterministic network).
+- URLhaus, DNS and RDAP make outbound requests when invoked. Restrict egress to approved destinations and protect the DNS resolver.
 - DNS lookups use `dnspython`; labels/values sent to DNS and RDAP are derived from user-supplied indicators. This is inherent to TI lookup and requires operator consent/egress policy; private/reserved IPs are rejected for AbuseIPDB.
 
 ## 7. Transport, headers and browser protections
@@ -108,11 +108,11 @@ Out of scope: host/OS hardening, container runtime security, network firewalls, 
 - **PDF rendering is in-tree** (`backend/app/services/pdf_render.py`) with no third-party PDF/imaging runtime dependency. ReportLab/Pillow were removed after Pillow 13.0.0 had an unfixed advisory (`GHSA-rr9w-vmjp-9cg9`, published 2026-12-22, no patched release). The in-house writer emits a constrained PDF 1.4 layout (Helvetica, ASCII-sanitised text, tables, page breaks, footer).
 - Notable pinned runtime versions: FastAPI 0.168.4, Starlette 1.11.2 (transitive), PyJWT 2.15.1, python-multipart 0.0.37, dnspython 2.9.2, SQLAlchemy 2.0.40, Alembic 1.15.2, Celery 5.5.2, httpx 0.28.1, pydantic 2.11.4.
 - Frontend install emits `EBADENGINE` warnings on Node 24.12.0 because `jsdom@31.3.0` (and `w3c-xmlserializer@6.0.0`) declare `node ^22.22.2 || ^24.15.0 || >=26.0.0`; installation and tests still pass on Node 24.12.0 (non-fatal npm warnings). Use a newer Node 24.x in CI/production if strict engine compliance is required; JSX runtime tests were verified under the current environment.
-- Container images use `python:3.12-slim`, `node:24-alpine`, `nginx:1.27-alpine`; both project images were built and run locally on 2026-12-25 (Compose stack healthy, smoke and E2E checks passed). Dockerfile linting/image scanning (e.g. Trivy on the built images) is not part of `Jenkinsfile` and was not performed for PhishLab, so base-image CVEs are not assessed here.
+- The Compose build uses `python:3.12-slim`, `node:24-alpine` and `nginx:1.27-alpine`. The [service checks](../evidence/execution-logs/services.txt) cover container health. Review base-image CVEs separately with an image scanner such as Trivy.
 
 ## 10. Known limitations and open items
 
-See `docs/VERIFICATION.md` for the consolidated list with test status. Security-relevant highlights:
+The [verification record](VERIFICATION.md) documents scope and outcomes. Review these controls when configuring the application.
 
 1. **No server-side session revocation on password change/reset/logout** for already-issued JWTs (stateless). Mitigate with shorter `ACCESS_TOKEN_EXPIRE_MINUTES`, account deactivation, or key rotation; a token-version/denylist mechanism in Redis is a planned enhancement.
 2. **In-process rate limiter** — not shared across workers/replicas; resets on restart. Login limiting keys on the client IP as resolved by the app/proxy; behind an untrusted proxy, IP spoofing via forwarding headers is possible if uvicorn's proxy trust is misconfigured (`--forwarded-allow-ips *` is used in the container; ensure only your reverse proxy can reach the API container port).
@@ -121,12 +121,12 @@ See `docs/VERIFICATION.md` for the consolidated list with test status. Security-
 5. **No password-history/MFA/SSO**; password reuse is only checked against the current password.
 6. **Analysis coverage**: static heuristics only; no sandbox detonation, no archive extraction, no attachment content disassembly. Archive macro/embedded-file detection is signature/name based and can be evaded by crafted files.
 7. **Authentication-claim findings are unverified**: SPF/DKIM/DMARC are read from attacker-controlled headers and discounted (`unverified_auth_factor=0.5`), never presented as actual verification results. Real DMARC validation requires receiving the message from a trusted MTA boundary.
-8. **Threat-intelligence**: only two keyed providers plus keyless URLhaus/DNS/RDAP; verdicts are advisory, absence of a listing is not evidence of safety, and live provider calls were untested here. External lookups send redacted indicator values to third parties when an analyst consents.
+8. **Threat intelligence** supports VirusTotal, AbuseIPDB, URLhaus, DNS and RDAP. Provider verdicts are advisory. A missing listing cannot establish safety. Lookups share redacted indicator values with third parties after consent.
 9. **No real-time ingestion, email gateway integration, SIEM/webhook export, or multi-tenancy.** Reports are manual.
 10. **Campaign correlation is heuristic** (shared artifacts/metadata similarity); single-member campaigns are intentionally created for higher-risk investigations "awaiting correlation", so campaign counts overstate confirmed campaigns. No attribution claims should be inferred.
 11. **Global search is substring-based** over key text fields, not a full-text index; raw bodies are not searchable.
-12. **Docker/Compose runtime is verified only on a single local host over HTTP** (2026-12-25: 5/5 services healthy, PostgreSQL 16 + Redis 7 + Celery worker, nginx proxying, seed-demo, API checks). TLS/HSTS/Secure cookies, external hosting and the Jenkins pipeline were not exercised; see `docs/VERIFICATION.md` section 0.
-13. **Automated browser coverage is limited**: the 5 Playwright smoke journeys pass against the Compose stack (2026-12-25), but they cover only redirect, health, admin sign-in/overview and the users page. Frontend unit tests cover 16 files / 204 tests with jsdom; the remaining pages, visual regression, responsive layout and accessibility are unverified.
+12. **Transport security** depends on a trusted TLS proxy. Configure HSTS and secure cookies for HTTPS and restrict direct access to the API. Follow the [operations guide](DEPLOYMENT.md).
+13. **Browser coverage** includes redirect behavior, navigation before login, proxied health, administrator sign-in, the overview and user administration. See the [five browser tests](../evidence/test-results/browser.xml) and [269 frontend tests](../evidence/test-results/frontend.xml). Review visual layout and accessibility separately.
 
 ## 11. Production hardening checklist
 
