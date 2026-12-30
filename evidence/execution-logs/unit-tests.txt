@@ -1,0 +1,9 @@
+pytest 9.2.0
+........................................................................ [ 94%]
+....                                                                     [100%]
+
+Vitest 4.1.12
+Test Files  27 passed (27)
+Tests  269 passed (269)
+Start at  11:10:34
+Duration  112.23s (transform 3.66s, setup 15.51s, import 33.35s, tests 37.82s, environment 114.74s)

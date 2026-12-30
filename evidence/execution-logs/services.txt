@@ -1,0 +1,5 @@
+backend running healthy
+frontend running healthy
+postgres running healthy
+redis running healthy
+worker running healthy

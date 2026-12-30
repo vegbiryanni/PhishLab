@@ -1,5 +1,7 @@
 # PhishLab
 
+**[Test evidence · 350 passing tests, access checks and campaign graph](evidence/README.md)**
+
 **Static phishing-email triage with explainable risk scores, evidence-linked investigations and forensic exports.**
 
 PhishLab turns raw `.eml` files into structured investigations. It parses messages safely, explains every risk contribution, traces indicators, correlates related emails into campaigns and exports findings as PDF, JSON, CSV and STIX 2.1.
