@@ -136,7 +136,9 @@ Sessions are stateless JWTs: changing or resetting a password does not revoke al
 
 ## Verification
 
-The December 29 release checks and [December 30 integration run](evidence/README.md) covered the following areas.
+**Terminal screenshots** · [Bandit](evidence/screenshots/bandit.png) · [Backend](evidence/screenshots/backend.png) · [Frontend](evidence/screenshots/frontend.png) · [Playwright](evidence/screenshots/playwright.png) · [Docker Compose](evidence/screenshots/compose.png)
+
+The [December 30 test run](evidence/README.md#terminal-results) covers Bandit, pytest, Vitest, Playwright and Compose. The December 29 release checks also cover the launcher, database and Edge browser sessions.
 
 | Check | Result |
 | --- | --- |

@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites id="" name="" tests="5" failures="0" skipped="0" errors="0" time="3.8974429999999995">
+  <testsuite name="smoke.spec.ts" timestamp="2026-12-30T16:31:10.159Z" tests="5" failures="0" skipped="0" time="3.478" errors="0">
+    <testcase name="unauthenticated access › redirects a protected route to the sign-in page" classname="smoke.spec.ts" time="0.332">
+</testcase>
+    <testcase name="unauthenticated access › does not render the workspace navigation before sign-in" classname="smoke.spec.ts" time="0.16">
+</testcase>
+    <testcase name="unauthenticated access › serves the backend health probe through the frontend proxy" classname="smoke.spec.ts" time="0.015">
+</testcase>
+    <testcase name="authenticated administrator journey › signs in and reaches the security overview" classname="smoke.spec.ts" time="1.541">
+</testcase>
+    <testcase name="authenticated administrator journey › opens the users administration page" classname="smoke.spec.ts" time="1.43">
+</testcase>
+  </testsuite>
+</testsuites>

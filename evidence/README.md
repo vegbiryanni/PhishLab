@@ -2,16 +2,38 @@
 
 **350 tests passed** on December 30, 2026 UTC. The application grouped three related messages into one campaign and kept the high-risk comparison message separate.
 
-[Compose and Chromium run](https://github.com/vegbiryanni/PhishLab/actions/runs/52689066322) · [Job timestamps](test-results/actions.json) · [Troubleshooting](troubleshooting.md)
+## Terminal results
 
-| Check | Result | Report |
-| --- | --- | --- |
-| Backend | 76 passed | [pytest JUnit](test-results/backend.xml) |
-| Frontend | 269 passed in 27 files | [Vitest JUnit](test-results/frontend.xml) |
-| Browser | 5 passed, zero retries | [Playwright JUnit](test-results/browser.xml) |
-| Service health | 5 healthy, database OK | [Services](execution-logs/services.txt) · [Health JSON](test-results/health.json) |
-| Authorization | Two expected 403 responses and two successful controls | [API results](test-results/investigation.json) |
-| Python security scan | 13,682 lines scanned, zero findings | [Bandit JSON](scan-reports/bandit.json) |
+[Run 52791946017](https://github.com/vegbiryanni/PhishLab/actions/runs/52791946017) · [Source a6c2c6af2ed2](https://github.com/vegbiryanni/PhishLab/tree/a6c2c6af2ed223cdfa4c9f1d3a2496e315050a7c) · [Job timestamps](test-results/terminal/actions.json) · [Troubleshooting](troubleshooting.md)
+
+**Repeat all five checks** · In **Actions → PhishLab integration evidence → Run workflow**, select the branch. The [workflow](../.github/workflows/integration-evidence.yml) runs two jobs on Ubuntu 24.04. The [terminal script](scripts/terminal.sh) runs each check in xterm and captures its window after the command succeeds. The [Compose runner](scripts/compose.sh) builds the services and waits for them to become healthy before the browser tests.
+
+| Check | Result | Terminal screenshot | Report from the same run |
+| --- | --- | --- | --- |
+| Bandit | 13,682 lines, zero findings | [Bandit](screenshots/bandit.png) | [JSON](scan-reports/terminal/bandit.json) |
+| Backend | 76 passed, one deprecation warning | [pytest](screenshots/backend.png) | [JUnit](test-results/terminal/backend.xml) |
+| Frontend | 269 passed in 27 files | [Vitest](screenshots/frontend.png) | [JUnit](test-results/terminal/frontend.xml) |
+| Playwright | 5 passed, zero retries | [Chromium](screenshots/playwright.png) | [JUnit](test-results/terminal/browser.xml) |
+| Docker Compose | 5 healthy, database OK | [Service and API health](screenshots/compose.png) | [Services](execution-logs/terminal/services.txt) · [JSON](test-results/terminal/health.json) |
+
+The `phishlab-unit` artifact contains Bandit, pytest and Vitest results. The `phishlab-reports` artifact contains Compose, Playwright and the [access and campaign checks](test-results/terminal/investigation.json). The [JUnit export](scripts/clean_junit.py) checks for failed, skipped or empty suites and removes hostnames, properties, console output and embedded URL credentials.
+
+### Repeat individual checks
+
+Start in a clean checkout of the linked source revision. The screenshots show the exact tool versions and arguments. For the first three checks, use Python 3.12 with [development requirements](../backend/requirements-dev.txt), Node 24 with the [package lock](../frontend/package-lock.json), and jq. Install the dependencies with `python -m pip install -r backend/requirements-dev.txt` in a virtual environment and `npm ci --prefix frontend`. Create an empty `capture/` directory at the repository root.
+
+| Inputs | Command from the repository root |
+| --- | --- |
+| [Python application](../backend/app/) | `bash evidence/scripts/terminal.sh bandit` |
+| [Backend tests](../backend/tests/) | `bash evidence/scripts/terminal.sh backend` |
+| [Frontend tests](../frontend/src/) and [Vitest configuration](../frontend/vite.config.ts) | `bash evidence/scripts/terminal.sh frontend` |
+| [Compose services](../docker-compose.yml) and [Playwright tests](../frontend/e2e/smoke.spec.ts) | `bash evidence/scripts/compose.sh` |
+
+The Compose command starts with a fresh checkout and creates its own `capture/` directory. It checks the service list and API response before running Chromium with retries disabled. The workflow sets `PHISHLAB_CAPTURE_TERMINAL=1` and installs xterm, Xvfb and ImageMagick to generate the screenshots.
+
+## Reproduction notes and earlier results
+
+The commands below describe the original unit checks and [Compose run](https://github.com/vegbiryanni/PhishLab/actions/runs/52689066322) on December 30. The [earlier job record](test-results/actions.json) and screenshots preserve the original investigation. Use the source linked under [Terminal results](#terminal-results) for the rerun.
 
 ![Three sample messages connected to their shared campaign and indicators](screenshots/campaign.png)
 

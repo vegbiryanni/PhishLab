@@ -1,0 +1,595 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="vitest tests" tests="269" failures="0" errors="0" time="13.809786234">
+  <testsuite name="src/components/AuthProvider.test.tsx" timestamp="2026-12-30T16:30:46.553Z" tests="1" failures="0" errors="0" skipped="0" time="0.048005065">
+    <testcase classname="src/components/AuthProvider.test.tsx" name="purges cached evidence on expiry even with a profile refresh in flight" time="0.045730735">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/components/Layout.test.tsx" timestamp="2026-12-30T16:30:46.553Z" tests="29" failures="0" errors="0" skipped="0" time="0.758542998">
+    <testcase classname="src/components/Layout.test.tsx" name="Layout navigation &gt; offers a keyboard path to content and keeps evidence out of titles" time="0.116073947">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout navigation &gt; limits quick navigation by role and opens the filtered destination" time="0.154984003">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout navigation &gt; lets users choose compact tables without changing the default" time="0.062320095">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout navigation &gt; shows read-only users only the workspace links available to them" time="0.020130641">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout navigation &gt; adds analysis access for analysts without exposing admin links" time="0.02075387">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout navigation &gt; shows the administration group to administrators" time="0.011541713">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout global search &gt; navigates to search results for a query of at least two characters" time="0.041505432">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout global search &gt; ignores queries shorter than two characters" time="0.031243178">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout global search &gt; syncs the search box with the search URL and offers a clear control" time="0.019082462">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout global search &gt; focuses global search when &quot;/&quot; is pressed outside a field" time="0.013090434">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout theme consistency &gt; uses the migrated semantic theme scope on /" time="0.008710832">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout theme consistency &gt; uses the migrated semantic theme scope on /investigations" time="0.007123406">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout theme consistency &gt; uses the migrated semantic theme scope on /investigations/abc-123" time="0.006035935">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout theme consistency &gt; uses the migrated semantic theme scope on /investigations/abc-123/urls" time="0.006317849">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout theme consistency &gt; uses the migrated semantic theme scope on /analysis" time="0.006722025">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout theme consistency &gt; uses the migrated semantic theme scope on /intelligence" time="0.006376373">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout theme consistency &gt; uses the migrated semantic theme scope on /iocs" time="0.006891898">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout theme consistency &gt; uses the migrated semantic theme scope on /iocs/abc-123" time="0.005418884">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout theme consistency &gt; uses the migrated semantic theme scope on /campaigns" time="0.006336535">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout theme consistency &gt; uses the migrated semantic theme scope on /campaigns/abc-123" time="0.006074">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout theme consistency &gt; uses the migrated semantic theme scope on /reports" time="0.009646009">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout theme consistency &gt; uses the migrated semantic theme scope on /users" time="0.010236671">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout theme consistency &gt; uses the migrated semantic theme scope on /audit-logs" time="0.010783813">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout theme consistency &gt; uses the migrated semantic theme scope on /settings" time="0.00982811">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout theme consistency &gt; uses the migrated semantic theme scope on /profile" time="0.011135895">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout theme consistency &gt; uses the migrated semantic theme scope on /search" time="0.010554192">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout shell actions &gt; links the brand to the home dashboard" time="0.012574921">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout shell actions &gt; toggles and persists the theme from the top bar" time="0.025934153">
+        </testcase>
+    <testcase classname="src/components/Layout.test.tsx" name="Layout shell actions &gt; logs out, clears cached queries and returns to the login screen" time="0.097587221">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/components/palette.test.ts" timestamp="2026-12-30T16:30:46.556Z" tests="1" failures="0" errors="0" skipped="0" time="0.004197182">
+    <testcase classname="src/components/palette.test.ts" name="keeps status and accent washes off application surfaces" time="0.003347897">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/components/shared.test.tsx" timestamp="2026-12-30T16:30:46.556Z" tests="12" failures="0" errors="0" skipped="0" time="0.104555769">
+    <testcase classname="src/components/shared.test.tsx" name="FindingsPanel &gt; shows an explanatory empty state when no findings exist" time="0.019937634">
+        </testcase>
+    <testcase classname="src/components/shared.test.tsx" name="FindingsPanel &gt; renders explainable finding details" time="0.04562547">
+        </testcase>
+    <testcase classname="src/components/shared.test.tsx" name="RiskSummary &gt; renders the score, breakdown, exclusions and notes" time="0.014910399">
+        </testcase>
+    <testcase classname="src/components/shared.test.tsx" name="RiskSummary &gt; uses the documented explanation when no risk notes are stored" time="0.004604113">
+        </testcase>
+    <testcase classname="src/components/shared.test.tsx" name="RiskSummary &gt; shows a placeholder when no risk assessment exists" time="0.001473176">
+        </testcase>
+    <testcase classname="src/components/shared.test.tsx" name="RiskScoreBadge &gt; derives the severity band from the numeric score" time="0.00387837">
+        </testcase>
+    <testcase classname="src/components/shared.test.tsx" name="theme-aware badges &gt; maps severities to semantic tokens instead of fixed palette colours" time="0.002724661">
+        </testcase>
+    <testcase classname="src/components/shared.test.tsx" name="theme-aware badges &gt; maps workflow and analysis statuses to semantic tokens" time="0.001867834">
+        </testcase>
+    <testcase classname="src/components/shared.test.tsx" name="theme-aware badges &gt; renders risk scores with theme tokens" time="0.001348986">
+        </testcase>
+    <testcase classname="src/components/shared.test.tsx" name="UnverifiedHeaderNotice &gt; states that header authentication claims are never treated as verified" time="0.002933315">
+        </testcase>
+    <testcase classname="src/components/shared.test.tsx" name="TiResultList &gt; lists provider verdicts with summaries" time="0.00222537">
+        </testcase>
+    <testcase classname="src/components/shared.test.tsx" name="TiResultList &gt; renders nothing when no results exist" time="0.000695468">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/lib/api.test.ts" timestamp="2026-12-30T16:30:46.557Z" tests="15" failures="0" errors="0" skipped="0" time="0.030539077">
+    <testcase classname="src/lib/api.test.ts" name="withQuery &gt; drops empty values and encodes parameters" time="0.00149479">
+        </testcase>
+    <testcase classname="src/lib/api.test.ts" name="withQuery &gt; returns the bare path when no parameters remain" time="0.000214614">
+        </testcase>
+    <testcase classname="src/lib/api.test.ts" name="readCookie &gt; reads and decodes a cookie value" time="0.007139126">
+        </testcase>
+    <testcase classname="src/lib/api.test.ts" name="request &gt; sends JSON bodies with credentials and the CSRF header on unsafe methods" time="0.003736444">
+        </testcase>
+    <testcase classname="src/lib/api.test.ts" name="request &gt; does not add a CSRF header to safe GET requests" time="0.000970852">
+        </testcase>
+    <testcase classname="src/lib/api.test.ts" name="request &gt; uploads FormData without overriding Content-Type but keeps CSRF protection" time="0.001749002">
+        </testcase>
+    <testcase classname="src/lib/api.test.ts" name="request &gt; maps the backend error envelope to ApiError" time="0.002076011">
+        </testcase>
+    <testcase classname="src/lib/api.test.ts" name="request &gt; falls back to a generic error when the response is not an envelope" time="0.000900068">
+        </testcase>
+    <testcase classname="src/lib/api.test.ts" name="request &gt; returns undefined for empty 204 responses" time="0.000778583">
+        </testcase>
+    <testcase classname="src/lib/api.test.ts" name="request &gt; reports network failures as network_error" time="0.000624718">
+        </testcase>
+    <testcase classname="src/lib/api.test.ts" name="request &gt; dispatches the auth-expired event on 401 responses outside /auth" time="0.001984343">
+        </testcase>
+    <testcase classname="src/lib/api.test.ts" name="downloadFile &gt; expires a stale session on a protected download and disallows redirects and caching" time="0.001428355">
+        </testcase>
+    <testcase classname="src/lib/api.test.ts" name="downloadFile &gt; downloads using the server-provided filename" time="0.003859184">
+        </testcase>
+    <testcase classname="src/lib/api.test.ts" name="downloadFile &gt; uses the fallback name when no disposition header is present" time="0.001226664">
+        </testcase>
+    <testcase classname="src/lib/api.test.ts" name="downloadFile &gt; throws an ApiError when the download is rejected" time="0.000488299">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/lib/format.test.ts" timestamp="2026-12-30T16:30:46.558Z" tests="7" failures="0" errors="0" skipped="0" time="0.016005546">
+    <testcase classname="src/lib/format.test.ts" name="format helpers &gt; humanizes identifiers" time="0.001598598">
+        </testcase>
+    <testcase classname="src/lib/format.test.ts" name="format helpers &gt; normalizes severities and maps unknown values safely" time="0.000311087">
+        </testcase>
+    <testcase classname="src/lib/format.test.ts" name="format helpers &gt; applies the risk score bands at the documented boundaries" time="0.000778555">
+        </testcase>
+    <testcase classname="src/lib/format.test.ts" name="format helpers &gt; formats byte sizes" time="0.000257231">
+        </testcase>
+    <testcase classname="src/lib/format.test.ts" name="format helpers &gt; formats probabilities and percentages" time="0.000213781">
+        </testcase>
+    <testcase classname="src/lib/format.test.ts" name="format helpers &gt; truncates long values from the end and the middle" time="0.000198555">
+        </testcase>
+    <testcase classname="src/lib/format.test.ts" name="format helpers &gt; formats absolute and relative dates" time="0.011375331">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/lib/intel.test.ts" timestamp="2026-12-30T16:30:46.558Z" tests="32" failures="0" errors="0" skipped="0" time="0.025014235">
+    <testcase classname="src/lib/intel.test.ts" name="indicator vocabulary &gt; labels all API indicator types and falls back for unknown ones" time="0.001525629">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="indicator vocabulary &gt; keeps provider, status and verdict labels readable and never calls clean &quot;safe&quot;" time="0.000625997">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="safe text helpers &gt; strips control and bidirectional characters, collapses whitespace and bounds length" time="0.000647092">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="safe text helpers &gt; previews hashes middle-truncated and other values from the front" time="0.000266458">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="safe text helpers &gt; detects API-redacted URL display values" time="0.000368057">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="provider configuration helpers &gt; describes configuration without claiming a provider is operational" time="0.001474266">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="provider configuration helpers &gt; formats health probe outcomes distinctly from availability" time="0.000331908">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="provider configuration helpers &gt; explains key source, data route and cache TTL from API fields only" time="0.000391596">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="lookup type coverage &gt; derives per-type coverage from /indicators/types without inventing support" time="0.001464897">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="lookup outcome interpretation &gt; never turns provider failures or skips into clean results" time="0.000552955">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="lookup outcome interpretation &gt; reports malicious and suspicious verdicts with corroboration caveats" time="0.000231798">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="lookup outcome interpretation &gt; labels clean or unknown results as &quot;no adverse listing&quot;, never as proof of safety" time="0.000128595">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="lookup outcome interpretation &gt; adds partial coverage caveats when some providers failed or were skipped" time="0.000205761">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="stored intelligence results &gt; sorts newest first and treats missing timestamps as oldest" time="0.000285683">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="stored intelligence results &gt; picks the latest stored result per provider" time="0.00018068">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="stored intelligence results &gt; summarizes only the rows returned by the API" time="0.000205727">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="local evidence helpers &gt; counts distinct linked investigations and extraction attributes from links only" time="0.000243119">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="provider response facts &gt; parses VirusTotal stats, reputation and categories" time="0.009957619">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="provider response facts &gt; parses AbuseIPDB confidence, reports and network fields" time="0.000508597">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="provider response facts &gt; parses URLhaus list, URL and payload forms" time="0.000499625">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="provider response facts &gt; parses DNS resolution and per-record errors" time="0.000244687">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="provider response facts &gt; parses RDAP registration events and network fields" time="0.000585764">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="provider response facts &gt; falls back to primitive top-level fields for unknown providers and handles empty data" time="0.000263174">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="IOC Explorer URL state &gt; builds defaults and a server-side query from an empty URL" time="0.000317742">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="IOC Explorer URL state &gt; preserves valid filters, sorting and pagination for the API" time="0.000276965">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="IOC Explorer URL state &gt; ignores invalid values and unknown parameters instead of forwarding them to the API" time="0.000339297">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="IOC Explorer URL state &gt; trims and bounds the search term" time="0.000184071">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="IOC Explorer URL state &gt; restricts indicator_type to types the API reports as supported" time="0.000132325">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="IOC Explorer URL state &gt; treats low-risk and non-facet flags as filters, not as an extra query field" time="0.000146075">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="IOC Explorer result descriptions &gt; describes the visible range without extrapolating totals" time="0.000194558">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="IOC Explorer result descriptions &gt; maps sort state to options and labels" time="0.00018656">
+        </testcase>
+    <testcase classname="src/lib/intel.test.ts" name="indicator fixtures sanity &gt; keeps the redacted URL fixture visibly redacted and the domain fixture normalizable" time="0.000243248">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/lib/theme.test.ts" timestamp="2026-12-30T16:30:46.561Z" tests="5" failures="0" errors="0" skipped="0" time="0.008696162">
+    <testcase classname="src/lib/theme.test.ts" name="theme helpers &gt; defaults to dark when nothing is stored" time="0.00329801">
+        </testcase>
+    <testcase classname="src/lib/theme.test.ts" name="theme helpers &gt; uses a stored light preference" time="0.000683751">
+        </testcase>
+    <testcase classname="src/lib/theme.test.ts" name="theme helpers &gt; ignores unknown stored values" time="0.000366123">
+        </testcase>
+    <testcase classname="src/lib/theme.test.ts" name="theme helpers &gt; persists updates, reflects them in the DOM, and notifies subscribers" time="0.00119605">
+        </testcase>
+    <testcase classname="src/lib/theme.test.ts" name="theme helpers &gt; still applies the theme when storage is unavailable" time="0.001494186">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/pages/Administration.test.tsx" timestamp="2026-12-30T16:30:46.561Z" tests="5" failures="0" errors="0" skipped="0" time="0.360069781">
+    <testcase classname="src/pages/Administration.test.tsx" name="links inspected accounts to actor history and separates reset from editing" time="0.172958803">
+        </testcase>
+    <testcase classname="src/pages/Administration.test.tsx" name="prevents self deletion and directs self-service to profile" time="0.041139982">
+        </testcase>
+    <testcase classname="src/pages/Administration.test.tsx" name="explains role limits" time="0.039181077">
+        </testcase>
+    <testcase classname="src/pages/Administration.test.tsx" name="returns to the directory with a visible deletion conflict" time="0.068701899">
+        </testcase>
+    <testcase classname="src/pages/Administration.test.tsx" name="sends actor and investigation filters and hides sensitive metadata" time="0.035668935">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/pages/DashboardPage.test.tsx" timestamp="2026-12-30T16:30:46.562Z" tests="13" failures="0" errors="0" skipped="0" time="1.592542292">
+    <testcase classname="src/pages/DashboardPage.test.tsx" name="DashboardPage &gt; shows a loading state while the overview is fetched" time="0.069403982">
+        </testcase>
+    <testcase classname="src/pages/DashboardPage.test.tsx" name="DashboardPage &gt; renders a distinct, ordered priority section with direct investigation links" time="0.531409868">
+        </testcase>
+    <testcase classname="src/pages/DashboardPage.test.tsx" name="DashboardPage &gt; caps the priority list while reporting full API totals" time="0.136591375">
+        </testcase>
+    <testcase classname="src/pages/DashboardPage.test.tsx" name="DashboardPage &gt; shows an honest empty state when nothing is critical or high risk" time="0.065856209">
+        </testcase>
+    <testcase classname="src/pages/DashboardPage.test.tsx" name="DashboardPage &gt; keeps the rest of the dashboard usable when the priority request fails" time="0.087266971">
+        </testcase>
+    <testcase classname="src/pages/DashboardPage.test.tsx" name="DashboardPage &gt; presents primary and secondary metrics with definitions and counts" time="0.089753405">
+        </testcase>
+    <testcase classname="src/pages/DashboardPage.test.tsx" name="DashboardPage &gt; links job alerts to Email Analysis only for roles that can upload" time="0.126648183">
+        </testcase>
+    <testcase classname="src/pages/DashboardPage.test.tsx" name="DashboardPage &gt; renders the trend chart legend, data table and populated series" time="0.069127415">
+        </testcase>
+    <testcase classname="src/pages/DashboardPage.test.tsx" name="DashboardPage &gt; shows empty and insufficient-data handling for trends from the same API data" time="0.114494166">
+        </testcase>
+    <testcase classname="src/pages/DashboardPage.test.tsx" name="DashboardPage &gt; renders severity, workload, risk bands, intelligence and recent activity from API data" time="0.067724399">
+        </testcase>
+    <testcase classname="src/pages/DashboardPage.test.tsx" name="DashboardPage &gt; shows a role-aware onboarding empty state when the workspace has no investigations" time="0.017838729">
+        </testcase>
+    <testcase classname="src/pages/DashboardPage.test.tsx" name="DashboardPage &gt; shows an error with retry, refreshes on demand and reloads for a new trend window" time="0.169846944">
+        </testcase>
+    <testcase classname="src/pages/DashboardPage.test.tsx" name="DashboardPage &gt; renders only semantic design-token classes, not the legacy palette" time="0.043883954">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/pages/EmailAnalysisPage.test.tsx" timestamp="2026-12-30T16:30:46.563Z" tests="15" failures="0" errors="0" skipped="0" time="1.030199955">
+    <testcase classname="src/pages/EmailAnalysisPage.test.tsx" name="EmailAnalysisPage upload experience &gt; states accepted .eml types and upload limits, and lists recent jobs" time="0.137826486">
+        </testcase>
+    <testcase classname="src/pages/EmailAnalysisPage.test.tsx" name="EmailAnalysisPage upload experience &gt; blocks uploads for read-only roles and explains why" time="0.023074952">
+        </testcase>
+    <testcase classname="src/pages/EmailAnalysisPage.test.tsx" name="EmailAnalysisPage upload experience &gt; accepts a dropped or chosen .eml file, shows its name/size and submits duplicates as reject by default" time="0.126298975">
+        </testcase>
+    <testcase classname="src/pages/EmailAnalysisPage.test.tsx" name="EmailAnalysisPage upload experience &gt; supports drag-and-drop of an .eml file" time="0.034672963">
+        </testcase>
+    <testcase classname="src/pages/EmailAnalysisPage.test.tsx" name="EmailAnalysisPage upload experience &gt; validates unsupported file types, oversize files and empty files without calling the API" time="0.084992523">
+        </testcase>
+    <testcase classname="src/pages/EmailAnalysisPage.test.tsx" name="EmailAnalysisPage upload experience &gt; explains that a file is required when submitting with no selection" time="0.030176906">
+        </testcase>
+    <testcase classname="src/pages/EmailAnalysisPage.test.tsx" name="EmailAnalysisPage upload experience &gt; handles duplicate-email conflicts and can analyze the same file as a new investigation" time="0.102914226">
+        </testcase>
+    <testcase classname="src/pages/EmailAnalysisPage.test.tsx" name="EmailAnalysisPage upload experience &gt; opens the existing investigation from the duplicate warning" time="0.080190963">
+        </testcase>
+    <testcase classname="src/pages/EmailAnalysisPage.test.tsx" name="EmailAnalysisPage upload experience &gt; shows API failures without losing the selected file" time="0.078365301">
+        </testcase>
+    <testcase classname="src/pages/EmailAnalysisPage.test.tsx" name="EmailAnalysisPage upload experience &gt; shows queued status without inventing progress when the backend has none" time="0.07217903">
+        </testcase>
+    <testcase classname="src/pages/EmailAnalysisPage.test.tsx" name="EmailAnalysisPage upload experience &gt; shows backend-reported progress and stage while processing" time="0.059738864">
+        </testcase>
+    <testcase classname="src/pages/EmailAnalysisPage.test.tsx" name="EmailAnalysisPage upload experience &gt; shows completion feedback with the risk result and a path to the resulting investigation" time="0.062075435">
+        </testcase>
+    <testcase classname="src/pages/EmailAnalysisPage.test.tsx" name="EmailAnalysisPage upload experience &gt; reports failed analysis with the backend error and allows starting over" time="0.070092759">
+        </testcase>
+    <testcase classname="src/pages/EmailAnalysisPage.test.tsx" name="EmailAnalysisPage upload experience &gt; shows a jobs error with retry and refreshes the job list on demand" time="0.050673933">
+        </testcase>
+    <testcase classname="src/pages/EmailAnalysisPage.test.tsx" name="EmailAnalysisPage upload experience &gt; renders with semantic design tokens only" time="0.01384582">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/pages/IndicatorDetailPage.test.tsx" timestamp="2026-12-30T16:30:46.565Z" tests="6" failures="0" errors="0" skipped="0" time="0.4924129">
+    <testcase classname="src/pages/IndicatorDetailPage.test.tsx" name="separates investigation links from ordered provider evidence and protects linked records" time="0.122857189">
+        </testcase>
+    <testcase classname="src/pages/IndicatorDetailPage.test.tsx" name="keeps missing evidence distinct from a verdict for viewers" time="0.040605485">
+        </testcase>
+    <testcase classname="src/pages/IndicatorDetailPage.test.tsx" name="keeps the latest provider failure visible and preserves older results on demand" time="0.038023854">
+        </testcase>
+    <testcase classname="src/pages/IndicatorDetailPage.test.tsx" name="allows reselecting providers, renews consent and refreshes after one submission" time="0.21161483">
+        </testcase>
+    <testcase classname="src/pages/IndicatorDetailPage.test.tsx" name="blocks consent when provider discovery fails" time="0.042279999">
+        </testcase>
+    <testcase classname="src/pages/IndicatorDetailPage.test.tsx" name="provides a route back for missing records" time="0.034787498">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/pages/InvestigationsPage.test.tsx" timestamp="2026-12-30T16:30:46.565Z" tests="12" failures="0" errors="0" skipped="0" time="1.352852925">
+    <testcase classname="src/pages/InvestigationsPage.test.tsx" name="InvestigationsPage queue &gt; shows a loading state and then renders investigations with useful fields and counts" time="0.169167228">
+        </testcase>
+    <testcase classname="src/pages/InvestigationsPage.test.tsx" name="InvestigationsPage queue &gt; hydrates controls and active filter indicators from the URL" time="0.079231357">
+        </testcase>
+    <testcase classname="src/pages/InvestigationsPage.test.tsx" name="InvestigationsPage queue &gt; updates the URL and refetches when filters, sorting and column sort controls change" time="0.254477639">
+        </testcase>
+    <testcase classname="src/pages/InvestigationsPage.test.tsx" name="InvestigationsPage queue &gt; submits trimmed search queries and clears individual or all filters" time="0.466637075">
+        </testcase>
+    <testcase classname="src/pages/InvestigationsPage.test.tsx" name="InvestigationsPage queue &gt; shows a distinct empty state when no investigations exist and adapts actions to role" time="0.018091482">
+        </testcase>
+    <testcase classname="src/pages/InvestigationsPage.test.tsx" name="InvestigationsPage queue &gt; shows an honest read-only empty state for viewers without upload access" time="0.013176117">
+        </testcase>
+    <testcase classname="src/pages/InvestigationsPage.test.tsx" name="InvestigationsPage queue &gt; distinguishes a filtered empty result from an empty workspace and can clear filters" time="0.030195135">
+        </testcase>
+    <testcase classname="src/pages/InvestigationsPage.test.tsx" name="InvestigationsPage queue &gt; renders an error with retry and recovers" time="0.028041892">
+        </testcase>
+    <testcase classname="src/pages/InvestigationsPage.test.tsx" name="InvestigationsPage queue &gt; limits comparison selection to two investigations and gates the compare action" time="0.158640386">
+        </testcase>
+    <testcase classname="src/pages/InvestigationsPage.test.tsx" name="InvestigationsPage queue &gt; clears the selection when filters change" time="0.079598934">
+        </testcase>
+    <testcase classname="src/pages/InvestigationsPage.test.tsx" name="InvestigationsPage queue &gt; renders a dedicated compact layout for small screens without shrinking the desktop table" time="0.026487782">
+        </testcase>
+    <testcase classname="src/pages/InvestigationsPage.test.tsx" name="InvestigationsPage queue &gt; uses semantic design tokens only on the migrated queue page" time="0.026187809">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/pages/IocExplorerPage.test.tsx" timestamp="2026-12-30T16:30:46.566Z" tests="13" failures="0" errors="0" skipped="0" time="2.267884771">
+    <testcase classname="src/pages/IocExplorerPage.test.tsx" name="IocExplorerPage inventory &gt; renders typed indicators with server-side defaults, facet counts and safe value previews" time="0.280083922">
+        </testcase>
+    <testcase classname="src/pages/IocExplorerPage.test.tsx" name="IocExplorerPage inventory &gt; hydrates URL state, reports ignored parameters and never forwards unsupported parameters to the API" time="0.178771113">
+        </testcase>
+    <testcase classname="src/pages/IocExplorerPage.test.tsx" name="IocExplorerPage inventory &gt; treats invalid filter and paging values as ignored instead of forwarding them" time="0.082362602">
+        </testcase>
+    <testcase classname="src/pages/IocExplorerPage.test.tsx" name="IocExplorerPage inventory &gt; applies search, filters, sorting and clearing through the URL with server-side parameters" time="0.374418214">
+        </testcase>
+    <testcase classname="src/pages/IocExplorerPage.test.tsx" name="IocExplorerPage inventory &gt; keeps pagination server-side and resets the page when filters or page size change" time="0.077473628">
+        </testcase>
+    <testcase classname="src/pages/IocExplorerPage.test.tsx" name="IocExplorerPage inventory &gt; shows distinct empty states for an empty repository and for filters with no matches" time="0.052509829">
+        </testcase>
+    <testcase classname="src/pages/IocExplorerPage.test.tsx" name="IocExplorerPage inventory &gt; shows a retryable error instead of a table when the list request fails" time="0.048588582">
+        </testcase>
+    <testcase classname="src/pages/IocExplorerPage.test.tsx" name="IocExplorerPage inventory &gt; is read-only for viewers: inventory stays visible, lookups and manual actions are hidden" time="0.02134138">
+        </testcase>
+    <testcase classname="src/pages/IocExplorerPage.test.tsx" name="IocExplorerPage manual lookup &gt; requires explicit consent, blocks duplicate submissions, sends force only when chosen and navigates on success" time="0.324183782">
+        </testcase>
+    <testcase classname="src/pages/IocExplorerPage.test.tsx" name="IocExplorerPage manual lookup &gt; shows provider coverage for the selected type and disables non-eligible types" time="0.218534341">
+        </testcase>
+    <testcase classname="src/pages/IocExplorerPage.test.tsx" name="IocExplorerPage manual lookup &gt; reports lookup failures inside the dialog and allows closing without losing the page" time="0.200585727">
+        </testcase>
+    <testcase classname="src/pages/IocExplorerPage.test.tsx" name="IocExplorerPage manual lookup &gt; closes and refreshes the inventory when a lookup succeeds without a stored indicator id" time="0.187969222">
+        </testcase>
+    <testcase classname="src/pages/IocExplorerPage.test.tsx" name="IocExplorerPage manual lookup &gt; shows configured-provider targeting in the dialog only when providers are reported" time="0.217274886">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/pages/LoginPage.test.tsx" timestamp="2026-12-30T16:30:46.567Z" tests="7" failures="0" errors="0" skipped="0" time="0.579734625">
+    <testcase classname="src/pages/LoginPage.test.tsx" name="LoginPage &gt; requires both username and password before calling the API" time="0.111919307">
+        </testcase>
+    <testcase classname="src/pages/LoginPage.test.tsx" name="LoginPage &gt; shows the server error message when credentials are rejected" time="0.140506826">
+        </testcase>
+    <testcase classname="src/pages/LoginPage.test.tsx" name="LoginPage &gt; opens upload first when the authenticated user can analyze email" time="0.073064339">
+        </testcase>
+    <testcase classname="src/pages/LoginPage.test.tsx" name="LoginPage &gt; navigates to the dashboard after a successful sign in without upload access" time="0.126148565">
+        </testcase>
+    <testcase classname="src/pages/LoginPage.test.tsx" name="LoginPage &gt; returns to the originally requested page after signing in" time="0.113323197">
+        </testcase>
+    <testcase classname="src/pages/LoginPage.test.tsx" name="LoginPage &gt; redirects an already authenticated user away from the sign-in page" time="0.002545153">
+        </testcase>
+    <testcase classname="src/pages/LoginPage.test.tsx" name="LoginPage &gt; does not render the form while the session check is still loading" time="0.009906263">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/pages/ReportsPage.test.tsx" timestamp="2026-12-30T16:30:46.567Z" tests="4" failures="0" errors="0" skipped="0" time="0.274855211">
+    <testcase classname="src/pages/ReportsPage.test.tsx" name="lets viewers inspect stored checksums without granting write access" time="0.143674838">
+        </testcase>
+    <testcase classname="src/pages/ReportsPage.test.tsx" name="uses persistent server filters" time="0.051777411">
+        </testcase>
+    <testcase classname="src/pages/ReportsPage.test.tsx" name="requires a completed case and a format before generating" time="0.073367949">
+        </testcase>
+    <testcase classname="src/pages/ReportsPage.test.tsx" name="blocks the file before saving when its digest differs" time="0.004039354">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/pages/ThreatIntelligencePage.test.tsx" timestamp="2026-12-30T16:30:46.568Z" tests="10" failures="0" errors="0" skipped="0" time="0.669592652">
+    <testcase classname="src/pages/ThreatIntelligencePage.test.tsx" name="ThreatIntelligencePage overview and providers &gt; reports configuration, last recorded outcomes and coverage only from the API responses" time="0.217450964">
+        </testcase>
+    <testcase classname="src/pages/ThreatIntelligencePage.test.tsx" name="ThreatIntelligencePage overview and providers &gt; derives lookup coverage by indicator type and keeps the consent policy visible" time="0.059725809">
+        </testcase>
+    <testcase classname="src/pages/ThreatIntelligencePage.test.tsx" name="ThreatIntelligencePage overview and providers &gt; shows explicit last-recorded-outcome states for healthy, failed and rate-limited providers" time="0.031204824">
+        </testcase>
+    <testcase classname="src/pages/ThreatIntelligencePage.test.tsx" name="ThreatIntelligencePage recent activity &gt; lists stored provider results newest first with escaped untrusted text and indicator links" time="0.031657528">
+        </testcase>
+    <testcase classname="src/pages/ThreatIntelligencePage.test.tsx" name="ThreatIntelligencePage recent activity &gt; applies provider and verdict filters through API query parameters" time="0.102411386">
+        </testcase>
+    <testcase classname="src/pages/ThreatIntelligencePage.test.tsx" name="ThreatIntelligencePage recent activity &gt; shows honest empty states with no stored results and for read-only viewers" time="0.026983151">
+        </testcase>
+    <testcase classname="src/pages/ThreatIntelligencePage.test.tsx" name="ThreatIntelligencePage recent activity &gt; handles an empty provider list without inventing counts" time="0.018493601">
+        </testcase>
+    <testcase classname="src/pages/ThreatIntelligencePage.test.tsx" name="ThreatIntelligencePage errors and admin health checks &gt; shows retryable error alerts for providers, results and coverage requests" time="0.034400515">
+        </testcase>
+    <testcase classname="src/pages/ThreatIntelligencePage.test.tsx" name="ThreatIntelligencePage errors and admin health checks &gt; lets administrators run one health check at a time and announces the recorded outcome" time="0.074969877">
+        </testcase>
+    <testcase classname="src/pages/ThreatIntelligencePage.test.tsx" name="ThreatIntelligencePage errors and admin health checks &gt; reports a failed health check without marking the provider healthy" time="0.068863076">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/pages/Workspace78.test.tsx" timestamp="2026-12-30T16:30:46.568Z" tests="3" failures="0" errors="0" skipped="0" time="0.206101691">
+    <testcase classname="src/pages/Workspace78.test.tsx" name="blocks mismatched password confirmation before submission" time="0.097882321">
+        </testcase>
+    <testcase classname="src/pages/Workspace78.test.tsx" name="rejects oversized search links without contacting the API" time="0.012798399">
+        </testcase>
+    <testcase classname="src/pages/Workspace78.test.tsx" name="reviews runtime differences before writing" time="0.093259559">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/pages/campaign.test.tsx" timestamp="2026-12-30T16:30:46.568Z" tests="7" failures="0" errors="0" skipped="0" time="0.363318976">
+    <testcase classname="src/pages/campaign.test.tsx" name="applies server filters, resets paging and links to graph" time="0.127309562">
+        </testcase>
+    <testcase classname="src/pages/campaign.test.tsx" name="reserves rebuild for admins and blocks invalid thresholds" time="0.066032204">
+        </testcase>
+    <testcase classname="src/pages/campaign.test.tsx" name="distinguishes single-member seeds from corroboration" time="0.024072701">
+        </testcase>
+    <testcase classname="src/pages/campaign.test.tsx" name="shows manual evidence and preserves edit, add and remove permissions" time="0.037294849">
+        </testcase>
+    <testcase classname="src/pages/campaign.test.tsx" name="links only to stored indicators and their member investigations" time="0.017877125">
+        </testcase>
+    <testcase classname="src/pages/campaign.test.tsx" name="orders timestamped investigation and manual membership events" time="0.023822092">
+        </testcase>
+    <testcase classname="src/pages/campaign.test.tsx" name="shows stored edges and limits search to direct neighbors in the accessible table" time="0.064081081">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/pages/intel-compliance.test.ts" timestamp="2026-12-30T16:30:46.569Z" tests="1" failures="0" errors="0" skipped="0" time="0.00337169">
+    <testcase classname="src/pages/intel-compliance.test.ts" name="keeps the three intelligence surfaces theme-aware and evidence inert" time="0.002279771">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/test/release.test.ts" timestamp="2026-12-30T16:30:46.569Z" tests="3" failures="0" errors="0" skipped="0" time="0.00248406">
+    <testcase classname="src/test/release.test.ts" name="includes the theme bootstrap and bundled fonts in the deployment image" time="0.001072546">
+        </testcase>
+    <testcase classname="src/test/release.test.ts" name="publishes the UI on loopback by default" time="0.000209141">
+        </testcase>
+    <testcase classname="src/test/release.test.ts" name="keeps evidence searches out of container access logs" time="0.000223695">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/pages/investigation/InvestigationDetailPage.test.tsx" timestamp="2026-12-30T16:30:46.569Z" tests="13" failures="0" errors="0" skipped="0" time="1.042444965">
+    <testcase classname="src/pages/investigation/InvestigationDetailPage.test.tsx" name="Investigation workspace header and context strip &gt; renders the compact header, risk/status distinction and preserved actions" time="0.185254329">
+        </testcase>
+    <testcase classname="src/pages/investigation/InvestigationDetailPage.test.tsx" name="Investigation workspace header and context strip &gt; shows honest unavailable states in the context strip when the overview request fails" time="0.037994939">
+        </testcase>
+    <testcase classname="src/pages/investigation/InvestigationDetailPage.test.tsx" name="Investigation workspace header and context strip &gt; shows an error state when the investigation cannot be loaded" time="0.018021132">
+        </testcase>
+    <testcase classname="src/pages/investigation/InvestigationDetailPage.test.tsx" name="Investigation workspace navigation &gt; exposes all eleven tabs with stable deep-link hrefs and active state" time="0.032052394">
+        </testcase>
+    <testcase classname="src/pages/investigation/InvestigationDetailPage.test.tsx" name="Investigation workspace navigation &gt; centers the active deep-linked tab in the horizontal tab scroller once the workspace shell renders" time="0.021676342">
+        </testcase>
+    <testcase classname="src/pages/investigation/InvestigationDetailPage.test.tsx" name="Investigation workspace navigation &gt; supports keyboard focus movement with arrow, Home and End keys" time="0.033910931">
+        </testcase>
+    <testcase classname="src/pages/investigation/InvestigationDetailPage.test.tsx" name="Investigation workspace navigation &gt; navigates between tabs and preserves browser-style back and forward history" time="0.112197139">
+            </testcase>
+    <testcase classname="src/pages/investigation/InvestigationDetailPage.test.tsx" name="Investigation workspace navigation &gt; renders an unknown tab segment without losing the workspace shell" time="0.020251054">
+        </testcase>
+    <testcase classname="src/pages/investigation/InvestigationDetailPage.test.tsx" name="Investigation workspace permissions and mutations &gt; keeps the workspace read-only for viewers" time="0.022901663">
+        </testcase>
+    <testcase classname="src/pages/investigation/InvestigationDetailPage.test.tsx" name="Investigation workspace permissions and mutations &gt; submits workflow changes and requires a closure reason before resolving" time="0.220953417">
+        </testcase>
+    <testcase classname="src/pages/investigation/InvestigationDetailPage.test.tsx" name="Investigation workspace permissions and mutations &gt; refreshes the header after a workflow update when the API canonical UUID differs from the route id" time="0.081647535">
+        </testcase>
+    <testcase classname="src/pages/investigation/InvestigationDetailPage.test.tsx" name="Investigation workspace permissions and mutations &gt; sends only changed workflow fields and lets admins load users and delete with confirmation" time="0.190053614">
+        </testcase>
+    <testcase classname="src/pages/investigation/InvestigationDetailPage.test.tsx" name="Investigation workspace permissions and mutations &gt; requests re-analysis and polls status until the job completes" time="0.062219389">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/pages/investigation/NotesTab.test.tsx" timestamp="2026-12-30T16:30:46.570Z" tests="9" failures="0" errors="0" skipped="0" time="0.864386175">
+    <testcase classname="src/pages/investigation/NotesTab.test.tsx" name="Notes tab &gt; renders notes with author, role, timestamps and edit attribution" time="0.101415693">
+        </testcase>
+    <testcase classname="src/pages/investigation/NotesTab.test.tsx" name="Notes tab &gt; validates blank notes, prevents duplicate submissions while pending, then confirms and refreshes related data" time="0.296300887">
+        </testcase>
+    <testcase classname="src/pages/investigation/NotesTab.test.tsx" name="Notes tab &gt; keeps the typed note and shows an API error when creation fails" time="0.146062171">
+        </testcase>
+    <testcase classname="src/pages/investigation/NotesTab.test.tsx" name="Notes tab &gt; edits an owned note in place, sends trimmed content and shows confirmation feedback" time="0.167305439">
+        </testcase>
+    <testcase classname="src/pages/investigation/NotesTab.test.tsx" name="Notes tab &gt; disables saving blank or whitespace-only edits and can cancel" time="0.05079829">
+        </testcase>
+    <testcase classname="src/pages/investigation/NotesTab.test.tsx" name="Notes tab &gt; deletes an owned note only after confirmation and refreshes related queries" time="0.072913404">
+        </testcase>
+    <testcase classname="src/pages/investigation/NotesTab.test.tsx" name="Notes tab &gt; gives viewers a read-only notice without note creation or modification controls" time="0.010255167">
+        </testcase>
+    <testcase classname="src/pages/investigation/NotesTab.test.tsx" name="Notes tab &gt; shows an empty state while keeping the note form for permitted roles" time="0.00966246">
+        </testcase>
+    <testcase classname="src/pages/investigation/NotesTab.test.tsx" name="Notes tab &gt; surfaces a loading error with retry when notes cannot be fetched" time="0.007164639">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/pages/investigation/ReportsTab.test.tsx" timestamp="2026-12-30T16:30:46.570Z" tests="10" failures="0" errors="0" skipped="0" time="0.517646396">
+    <testcase classname="src/pages/investigation/ReportsTab.test.tsx" name="Reports tab &gt; lists generated reports with metadata and exposes format selection only to roles with report permission" time="0.125325433">
+        </testcase>
+    <testcase classname="src/pages/investigation/ReportsTab.test.tsx" name="Reports tab &gt; shows generation as pending until the API confirms, then reports success and invalidates related queries" time="0.106030688">
+        </testcase>
+    <testcase classname="src/pages/investigation/ReportsTab.test.tsx" name="Reports tab &gt; explains when report generation is blocked because analysis is not complete" time="0.034326456">
+        </testcase>
+    <testcase classname="src/pages/investigation/ReportsTab.test.tsx" name="Reports tab &gt; uses the generic failure title for non-analysis generation errors" time="0.027646329">
+        </testcase>
+    <testcase classname="src/pages/investigation/ReportsTab.test.tsx" name="Reports tab &gt; shows download progress, calls the download API with the expected filename and confirms completion" time="0.031003599">
+        </testcase>
+    <testcase classname="src/pages/investigation/ReportsTab.test.tsx" name="Reports tab &gt; surfaces download API errors without claiming success" time="0.031502389">
+        </testcase>
+    <testcase classname="src/pages/investigation/ReportsTab.test.tsx" name="Reports tab &gt; deletes a report only after confirming and invalidates report and overview data" time="0.079926782">
+        </testcase>
+    <testcase classname="src/pages/investigation/ReportsTab.test.tsx" name="Reports tab &gt; keeps viewers read-only: they can download but cannot generate or delete reports" time="0.025956582">
+        </testcase>
+    <testcase classname="src/pages/investigation/ReportsTab.test.tsx" name="Reports tab &gt; shows an empty state with format selection for analysts and a read-only explanation for viewers" time="0.024045537">
+        </testcase>
+    <testcase classname="src/pages/investigation/ReportsTab.test.tsx" name="Reports tab &gt; does not expose generation controls when the API generates zero selected formats" time="0.029156412">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/pages/investigation/investigation-ui.test.ts" timestamp="2026-12-30T16:30:46.571Z" tests="13" failures="0" errors="0" skipped="0" time="0.023663143">
+    <testcase classname="src/pages/investigation/investigation-ui.test.ts" name="authentication claim vs verification helpers &gt; treats parsed header results strictly as claims" time="0.002097">
+        </testcase>
+    <testcase classname="src/pages/investigation/investigation-ui.test.ts" name="authentication claim vs verification helpers &gt; never labels an unverified header claim as independently verified" time="0.000761195">
+        </testcase>
+    <testcase classname="src/pages/investigation/investigation-ui.test.ts" name="authentication claim vs verification helpers &gt; distinguishes independently verified, failed, unknown and unrecognised statuses" time="0.000369835">
+        </testcase>
+    <testcase classname="src/pages/investigation/investigation-ui.test.ts" name="authentication claim vs verification helpers &gt; describes alignment as claimed rather than verified" time="0.000307667">
+        </testcase>
+    <testcase classname="src/pages/investigation/investigation-ui.test.ts" name="finding prioritisation and evidence references &gt; ranks by risk contribution, then severity, then confidence, then rule id" time="0.00614278">
+        </testcase>
+    <testcase classname="src/pages/investigation/investigation-ui.test.ts" name="finding prioritisation and evidence references &gt; extracts at most three unique string evidence references" time="0.000411398">
+        </testcase>
+    <testcase classname="src/pages/investigation/investigation-ui.test.ts" name="finding prioritisation and evidence references &gt; maps source modules to the supporting tab only when known" time="0.000315228">
+        </testcase>
+    <testcase classname="src/pages/investigation/investigation-ui.test.ts" name="indicator summaries &gt; derives counts only from fields present in the module summaries" time="0.000538477">
+        </testcase>
+    <testcase classname="src/pages/investigation/investigation-ui.test.ts" name="indicator summaries &gt; treats types missing from a present by_type map as zero" time="0.000379929">
+        </testcase>
+    <testcase classname="src/pages/investigation/investigation-ui.test.ts" name="indicator summaries &gt; reports unavailable instead of inventing zeroes when no summary exists" time="0.00025841">
+        </testcase>
+    <testcase classname="src/pages/investigation/investigation-ui.test.ts" name="labels and clipboard &gt; uses friendly indicator type labels while keeping unknown types visible" time="0.000326501">
+        </testcase>
+    <testcase classname="src/pages/investigation/investigation-ui.test.ts" name="labels and clipboard &gt; uses the async clipboard when available and reports success" time="0.001545016">
+        </testcase>
+    <testcase classname="src/pages/investigation/investigation-ui.test.ts" name="labels and clipboard &gt; falls back to execCommand and returns false when copying fails" time="0.008804807">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/pages/investigation/token-compliance.test.ts" timestamp="2026-12-30T16:30:46.572Z" tests="4" failures="0" errors="0" skipped="0" time="0.008543478">
+    <testcase classname="src/pages/investigation/token-compliance.test.ts" name="Investigation workspace token and safety compliance &gt; uses Phase 1 semantic tokens instead of legacy Tailwind palette classes" time="0.003606414">
+        </testcase>
+    <testcase classname="src/pages/investigation/token-compliance.test.ts" name="Investigation workspace token and safety compliance &gt; keeps the workspace and its surrounding layout on the active theme" time="0.0016284">
+        </testcase>
+    <testcase classname="src/pages/investigation/token-compliance.test.ts" name="Investigation workspace token and safety compliance &gt; does not inject raw HTML or execute untrusted workspace content" time="0.001231632">
+        </testcase>
+    <testcase classname="src/pages/investigation/token-compliance.test.ts" name="Investigation workspace token and safety compliance &gt; keeps URLs, email headers and attachment names out of navigable anchors and download attributes" time="0.000502601">
+        </testcase>
+  </testsuite>
+  <testsuite name="src/pages/investigation/workspace-tabs.test.tsx" timestamp="2026-12-30T16:30:46.572Z" tests="19" failures="0" errors="0" skipped="0" time="1.162124514">
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="Overview tab &gt; presents the explainable risk score, prioritized findings, auth claims and indicator counts from stored data" time="0.558843027">
+        </testcase>
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="Email tab &gt; renders untrusted headers and bodies as escaped plain text without links, HTML or remote resources" time="0.048572988">
+        </testcase>
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="Email tab &gt; truncates long values with a working show full/less toggle and copies full recipient values" time="0.120882083">
+        </testcase>
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="Email tab &gt; shows an honest unavailable state when email output is not stored yet" time="0.007871708">
+        </testcase>
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="Authentication tab &gt; keeps parsed header claims visibly separate from unverified verification status" time="0.028483026">
+        </testcase>
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="Authentication tab &gt; renders an unavailable state when no authentication output is stored" time="0.005078156">
+        </testcase>
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="URLs tab &gt; shows static URLs as plain text with redacted query values, evidence and copy-only long values" time="0.055939139">
+        </testcase>
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="URLs tab &gt; shows empty and unavailable states without inventing URLs" time="0.014207582">
+        </testcase>
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="Domains tab &gt; orders domains by risk and presents relationship, IDN and brand evidence without links" time="0.053114811">
+        </testcase>
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="Domains tab &gt; shows an empty state when no domains could be extracted" time="0.00951986">
+        </testcase>
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="Attachments tab &gt; shows static attachment metadata and hashes as copy-only with no download or execute actions" time="0.08537571">
+        </testcase>
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="Attachments tab &gt; shows empty and unavailable states" time="0.011735472">
+        </testcase>
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="Content tab &gt; renders matched social-engineering rules and the bounded excerpt as escaped text" time="0.015744426">
+        </testcase>
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="Content tab &gt; shows honest empty states when no rules or excerpt were stored" time="0.007093277">
+        </testcase>
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="IOCs tab &gt; lists typed indicators with evidence, copy controls, IOC Explorer links and consent-gated enrichment" time="0.09230306">
+        </testcase>
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="IOCs tab &gt; hides enrichment actions from viewers while keeping read-only indicator data visible" time="0.017158522">
+        </testcase>
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="Timeline tab &gt; orders events newest first and distinguishes analyst actions from system events" time="0.012737088">
+        </testcase>
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="Timeline tab &gt; shows an empty state when no audit events were recorded" time="0.007334979">
+        </testcase>
+    <testcase classname="src/pages/investigation/workspace-tabs.test.tsx" name="Timeline tab &gt; surfaces API errors with a retry control" time="0.006551053">
+        </testcase>
+  </testsuite>
+</testsuites>

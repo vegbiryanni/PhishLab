@@ -1,0 +1,199 @@
+{
+  "name": "PhishLab integration evidence",
+  "id": 52791946017,
+  "html_url": "https://github.com/vegbiryanni/PhishLab/actions/runs/52791946017",
+  "head_sha": "a6c2c6af2ed223cdfa4c9f1d3a2496e315050a7c",
+  "run_started_at": "2026-12-30T16:29:10Z",
+  "updated_at": "2026-12-30T16:31:30Z",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "name": "unit",
+      "id": 163407190202,
+      "html_url": "https://github.com/vegbiryanni/PhishLab/actions/runs/52791946017/job/163407190202",
+      "started_at": "2026-12-30T16:29:13Z",
+      "completed_at": "2026-12-30T16:30:53Z",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "started_at": "2026-12-30T16:29:13Z",
+          "completed_at": "2026-12-30T16:29:16Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "started_at": "2026-12-30T16:29:16Z",
+          "completed_at": "2026-12-30T16:29:19Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "started_at": "2026-12-30T16:29:19Z",
+          "completed_at": "2026-12-30T16:29:23Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "started_at": "2026-12-30T16:29:23Z",
+          "completed_at": "2026-12-30T16:29:23Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install terminal and capture tools",
+          "started_at": "2026-12-30T16:29:23Z",
+          "completed_at": "2026-12-30T16:29:48Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install backend and frontend test requirements",
+          "started_at": "2026-12-30T16:29:48Z",
+          "completed_at": "2026-12-30T16:30:09Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run Bandit, pytest and Vitest in xterm",
+          "started_at": "2026-12-30T16:30:09Z",
+          "completed_at": "2026-12-30T16:30:47Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run Compose health, browser journeys and investigation checks",
+          "started_at": "2026-12-30T16:30:47Z",
+          "completed_at": "2026-12-30T16:30:47Z",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Validate and sanitize the JUnit reports",
+          "started_at": "2026-12-30T16:30:47Z",
+          "completed_at": "2026-12-30T16:30:47Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "started_at": "2026-12-30T16:30:47Z",
+          "completed_at": "2026-12-30T16:30:49Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "started_at": "2026-12-30T16:30:49Z",
+          "completed_at": "2026-12-30T16:30:50Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "started_at": "2026-12-30T16:30:50Z",
+          "completed_at": "2026-12-30T16:30:50Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "started_at": "2026-12-30T16:30:50Z",
+          "completed_at": "2026-12-30T16:30:50Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "started_at": "2026-12-30T16:30:50Z",
+          "completed_at": "2026-12-30T16:30:50Z",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "compose",
+      "id": 163407190695,
+      "html_url": "https://github.com/vegbiryanni/PhishLab/actions/runs/52791946017/job/163407190695",
+      "started_at": "2026-12-30T16:29:13Z",
+      "completed_at": "2026-12-30T16:31:30Z",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "started_at": "2026-12-30T16:29:14Z",
+          "completed_at": "2026-12-30T16:29:16Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "started_at": "2026-12-30T16:29:16Z",
+          "completed_at": "2026-12-30T16:29:19Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "started_at": "2026-12-30T16:29:19Z",
+          "completed_at": "2026-12-30T16:29:24Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v6",
+          "started_at": "2026-12-30T16:29:24Z",
+          "completed_at": "2026-12-30T16:29:24Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install terminal and capture tools",
+          "started_at": "2026-12-30T16:29:24Z",
+          "completed_at": "2026-12-30T16:29:48Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install backend and frontend test requirements",
+          "started_at": "2026-12-30T16:29:48Z",
+          "completed_at": "2026-12-30T16:29:48Z",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run Bandit, pytest and Vitest in xterm",
+          "started_at": "2026-12-30T16:29:48Z",
+          "completed_at": "2026-12-30T16:29:48Z",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run Compose health, browser journeys and investigation checks",
+          "started_at": "2026-12-30T16:29:48Z",
+          "completed_at": "2026-12-30T16:31:23Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Validate and sanitize the JUnit reports",
+          "started_at": "2026-12-30T16:31:23Z",
+          "completed_at": "2026-12-30T16:31:23Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "started_at": "2026-12-30T16:31:23Z",
+          "completed_at": "2026-12-30T16:31:26Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v6",
+          "started_at": "2026-12-30T16:31:26Z",
+          "completed_at": "2026-12-30T16:31:26Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "started_at": "2026-12-30T16:31:26Z",
+          "completed_at": "2026-12-30T16:31:26Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "started_at": "2026-12-30T16:31:26Z",
+          "completed_at": "2026-12-30T16:31:26Z",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "started_at": "2026-12-30T16:31:26Z",
+          "completed_at": "2026-12-30T16:31:26Z",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}
