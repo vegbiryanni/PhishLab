@@ -1,0 +1,27 @@
+name: PhishLab integration evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/integration-evidence.yml', 'evidence/scripts/**']
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run Compose, browser journeys and investigation checks
+        run: bash evidence/scripts/compose.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phishlab-reports
+          path: capture/
+          if-no-files-found: error
+          retention-days: 14
