@@ -1,4 +1,5 @@
 """Keep test names, outcomes and timing, excluding captured output and machine identifiers."""
+import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -12,6 +13,12 @@ for name in expected:
         raise SystemExit(f"Check {name} for empty, failing or skipped cases")
     for node in tree.iter():
         node.attrib.pop("hostname", None)
+        if node.tag == "testcase" and "name" in node.attrib:
+            node.attrib["name"] = re.sub(
+                r"\[https?://[^/\s\]]+@[^\]]+\]",
+                "[URL with embedded credentials redacted]",
+                node.attrib["name"],
+            )
         for child in list(node):
             if child.tag in ("system-out", "system-err", "properties"):
                 node.remove(child)
