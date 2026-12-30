@@ -33,6 +33,8 @@ jobs:
           python-version: '3.12'
       - name: Install terminal and capture tools
         run: |
+          bash -n evidence/scripts/terminal.sh
+          bash -n evidence/scripts/compose.sh
           sudo apt-get update -qq
           sudo apt-get install -qy --no-install-recommends xterm xvfb xauth imagemagick fonts-dejavu-core
           node --version
