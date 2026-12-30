@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/integration-evidence.yml', 'evidence/scripts/**']
+    paths: ['.github/workflows/integration-evidence.yml', 'evidence/scripts/**', 'frontend/e2e/**']
 permissions:
   contents: read
 jobs:

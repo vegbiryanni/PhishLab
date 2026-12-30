@@ -38,6 +38,9 @@ test.describe('authenticated administrator journey', () => {
     await page.getByLabel(/^password$/i).fill(adminPassword);
     await page.getByRole('button', { name: /^sign in$/i }).click();
 
+    await expect(page).toHaveURL(/\/analysis$/);
+    await expect(page.getByRole('heading', { name: /analyze a suspicious email/i })).toBeVisible();
+    await page.getByRole('navigation', { name: /primary/i }).getByRole('link', { name: /security overview/i }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('heading', { name: /threat posture at a glance/i })).toBeVisible();
 
@@ -56,7 +59,8 @@ test.describe('authenticated administrator journey', () => {
     await page.getByLabel(/^username$/i).fill(adminUsername);
     await page.getByLabel(/^password$/i).fill(adminPassword);
     await page.getByRole('button', { name: /^sign in$/i }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/analysis$/);
+    await expect(page.getByRole('heading', { name: /analyze a suspicious email/i })).toBeVisible();
 
     await page.getByRole('navigation', { name: /primary/i }).getByRole('link', { name: /user & access/i }).click();
 
