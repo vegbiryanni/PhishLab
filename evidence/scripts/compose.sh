@@ -15,16 +15,13 @@ mkdir capture
 trap 'docker compose down -v --remove-orphans' EXIT
 docker compose version
 docker compose up --build -d --wait --wait-timeout 200
-docker compose ps --format '{{.Service}} {{.State}} {{.Health}}' | sort | tee capture/services.txt
-test "$(grep -c 'running healthy' capture/services.txt)" = 5
-curl -fsS "$E2E_BASE_URL/api/v1/system/health" | jq -e '{status,database,version,timestamp} | select(.status=="ok" and .database=="ok")' | tee capture/health.json
+bash evidence/scripts/terminal.sh compose
 (
   cd frontend
   npm ci --no-audit --no-fund
   npx playwright install --with-deps chromium > /dev/null
-  npx playwright --version
-  PLAYWRIGHT_JUNIT_OUTPUT_NAME=../capture/browser.xml npx playwright test --reporter=list,junit --retries=0
 )
+bash evidence/scripts/terminal.sh playwright
 node evidence/scripts/investigate.cjs
 git rev-parse HEAD
 date -u
