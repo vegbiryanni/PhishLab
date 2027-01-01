@@ -387,10 +387,6 @@ kbd {
   display: none;
 }
 
-.js .menu-toggle {
-  display: inline-grid;
-}
-
 .menu-toggle .icon-close {
   display: none;
 }
@@ -1544,6 +1540,10 @@ kbd {
 }
 
 @media (max-width: 940px) {
+  .js .menu-toggle {
+    display: inline-grid;
+  }
+
   .js .site-nav {
     display: none;
   }
