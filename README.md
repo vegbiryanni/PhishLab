@@ -2,6 +2,8 @@
 
 **[Test evidence · 350 passing tests, access checks and campaign graph](evidence/README.md)**
 
+**[Live project site · GitHub Pages](https://vegbiryanni.github.io/PhishLab/)** — static showcase of features, screenshots, architecture and setup. No login credentials or secrets are published.
+
 **Static phishing-email triage with explainable risk scores, evidence-linked investigations and forensic exports.**
 
 PhishLab turns raw `.eml` files into structured investigations. It parses messages safely, explains every risk contribution, traces indicators, correlates related emails into campaigns and exports findings as PDF, JSON, CSV and STIX 2.1.
@@ -10,7 +12,7 @@ Built for SOC analysts, incident responders and security learners, PhishLab is d
 
 > **Scope:** PhishLab is a static analysis and investigation workspace — not a mail gateway, malware sandbox or blocklist oracle. Scores are decision support, never proof that a message is safe or malicious.
 
-[Screenshots](#screenshots) · [Features](#what-it-does) · [Quick start](#quick-start) · [Architecture](#architecture) · [Security](#security-posture) · [Documentation](#documentation)
+[Project site](https://vegbiryanni.github.io/PhishLab/) · [Screenshots](#screenshots) · [Features](#what-it-does) · [Quick start](#quick-start) · [Architecture](#architecture) · [Security](#security-posture) · [Documentation](#documentation)
 
 ## Screenshots
 
@@ -61,7 +63,7 @@ cd ..
 .\start-local.cmd
 ```
 
-Open **<http://localhost:8765>** and sign in as `admin` using the password in `backend\var\bootstrap_admin_password.txt`. Change that password from **Profile** and delete the bootstrap file.
+Open **<http://localhost:8765>** and sign in with the administrator account using the one-time password written to `backend\var\bootstrap_admin_password.txt` on first run. Change that password from **Profile** and delete the bootstrap file. The password is generated locally, git-ignored and never committed or published.
 
 For everyday use, only these two commands are needed:
 
@@ -151,6 +153,14 @@ The [December 30 test run](evidence/README.md#terminal-results) covers Bandit, p
 
 [JUnit reports and reproduction steps](evidence/README.md) cover 76 backend, 269 frontend and five Chromium tests. The [Phase 9](frontend/reports/phase9-report.md) and [Phase 10](frontend/reports/phase10-report.md) reports describe the separate Edge checks. Automated checks complement manual security and accessibility reviews.
 
+## Project site (GitHub Pages)
+
+The static showcase at **<https://vegbiryanni.github.io/PhishLab/>** is published from `site/` by [`.github/workflows/pages.yml`](.github/workflows/pages.yml). It presents the feature overview, screenshots, architecture, security posture, verification results and local setup commands.
+
+- GitHub Pages hosts static files only; the authenticated FastAPI workspace is not deployed there. Run it locally or on your own infrastructure.
+- The published site contains no login credentials, API keys, `.env` files, databases or uploaded message data. The workflow refuses secret-like files and hardcoded credential values before upload.
+- To enable or update hosting: **Settings → Pages → Build and deployment → Source: GitHub Actions**, then push to `main` or run the workflow manually.
+
 ## Repository layout
 
 ```text
@@ -159,7 +169,8 @@ frontend/              React SPA, Vitest suite and optional Playwright journeys
 samples/               21 synthetic .eml messages for demos and tests
 docs/                  architecture, API, security, deployment, reference and screenshots
 evidence/              Test instructions, reports, execution logs and screenshots
-docs/                  Architecture, API, security, deployment, reference and screenshots
+site/                  static GitHub Pages showcase (features, screenshots, setup guide)
+.github/workflows/     integration evidence and GitHub Pages deployment workflows
 docker-compose.yml     PostgreSQL, Redis, API, worker and nginx stack
 ```
 
@@ -178,4 +189,5 @@ docker-compose.yml     PostgreSQL, Redis, API, worker and nginx stack
 - Static analysis can miss novel or highly targeted phishing and can flag legitimate bulk mail; treat findings as evidence to review, not verdicts.
 - Header authentication results are claims made by the sending infrastructure; PhishLab does not perform live SPF, DKIM or DMARC validation.
 - The local launcher uses HTTP on loopback for one trusted machine. For network exposure, terminate TLS and follow the deployment and security guides.
+- GitHub Pages hosts only the static project showcase. The interactive workspace requires the FastAPI backend and is not deployed there.
 - The AI assistant is outside this release. Threat-intelligence lookups require explicit consent and may send indicator data to external providers.

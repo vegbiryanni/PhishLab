@@ -1,0 +1,61 @@
+name: Deploy PhishLab site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Pages artifact
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Refuse to publish secret-like files or credential values
+        run: |
+          matches="$(find site -type f \( -name '.env*' -o -name '*.pem' -o -name '*.key' -o -name '*.db' -o -name '*.sqlite*' -o -name '*bootstrap_admin_password*' \))"
+          if [ -n "$matches" ]; then
+            echo "Refusing to publish secret-like files from site/:"
+            echo "$matches"
+            exit 1
+          fi
+          if grep -rIEn '(BOOTSTRAP_ADMIN_PASSWORD|POSTGRES_PASSWORD|SECRET_KEY|VIRUSTOTAL_API_KEY|ABUSEIPDB_API_KEY|E2E_ADMIN_PASSWORD)[[:space:]]*=[[:space:]]*[^[:space:]#<]+' site; then
+            echo "Refusing to publish hardcoded credential values."
+            exit 1
+          fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

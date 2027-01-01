@@ -243,7 +243,7 @@ The corpus `samples/eml/` contains 21 synthetic `.eml` messages declared in `sam
   - `POST /analysis/upload` → `403`; `GET /settings` → `403`; `GET /audit-logs` → `403`; `POST /indicators/lookup` → `403`;
   - `POST /auth/change-password` **without** `X-CSRF-Token` → `403` with `error.code = "csrf_failed"`.
 - Note creation as admin (`POST /investigations/{id}/notes` with `content`) → `201` (a first attempt using the wrong field name `body` correctly returned `422 validation_error`).
-- Password policy observed in practice: the CLI rejected `CorpusCheck!Admin2026` (`422`-style `ValidationAppError`) because it contained the username/mailbox (`admin`); a policy-compliant password succeeded.
+- Password policy observed in practice: the CLI rejected a test password containing the username/mailbox name (`422`-style `ValidationAppError`); a separate policy-compliant password succeeded.
 
 ### 5.4 Rate limiter (manual check)
 
